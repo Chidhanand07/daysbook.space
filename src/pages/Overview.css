@@ -1,0 +1,200 @@
+.quick {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  margin-bottom: 6px;
+  border-radius: 16px;
+}
+.quick input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--ink-0);
+  font-size: var(--t2);
+  padding: 10px 14px;
+}
+.quick input::placeholder {
+  color: var(--x5e5564);
+}
+.quick:focus-within {
+  border-color: var(--amber);
+}
+.wrow {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 132px;
+  gap: 20px;
+  align-items: center;
+  padding: 14px 0;
+  color: var(--ink-0);
+}
+a.wrow:hover {
+  color: var(--ink-0);
+}
+a.wrow:hover .wname {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wname {
+  font-size: var(--t2);
+  font-weight: 600;
+}
+.wdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.wcell {
+  position: relative;
+  height: 42px;
+  border-radius: 9px;
+  background: var(--xefecf1);
+  overflow: clip;
+  display: grid;
+  place-items: center;
+  font-size: var(--t1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wcell i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.wcell span {
+  position: relative;
+}
+.wval {
+  text-align: right;
+}
+.wval b {
+  display: block;
+  font-size: var(--t3);
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .wrow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .wdays {
+    grid-column: 1/-1;
+    order: 3;
+  }
+  .whead > span {
+    display: none;
+  }
+  .prog {
+    width: 100% !important;
+  }
+  .wcell {
+    height: 36px;
+    font-size: var(--t1);
+  }
+}
+.crow .icon {
+  visibility: hidden;
+}
+.stack > .card:last-child {
+  flex: 1;
+}
+.mtabs {
+  display: grid;
+  grid-template-columns: 1.22fr 0.9fr 1fr 0.95fr;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.mtabs .chip {
+  padding: 7px 0;
+  min-height: 36px;
+  text-align: center;
+}
+.mitem {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 56px;
+}
+.mitem em,
+.mfound em {
+  display: block;
+  font-style: normal;
+  font-size: var(--t1);
+  color: var(--x554c5b);
+  margin-top: 1px;
+}
+.mitem strong {
+  font-size: var(--t1);
+  font-weight: 500;
+  color: var(--x554c5b);
+  font-variant-numeric: tabular-nums;
+}
+.mfound {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-top: 4px;
+  cursor: pointer;
+}
+.mfound:hover {
+  background: var(--xe2dde6);
+}
+.mfound b {
+  font-weight: 600;
+}
+.grow {
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+}
+.ovgoals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.og {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--t2);
+  margin-bottom: 9px;
+}
+.og span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .grow,
+  .ovgoals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pair {
+  display: grid;
+  align-items: stretch;
+}
+.stack > .card {
+  display: flex;
+  flex-direction: column;
+}
+.tgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 0 40px;
+}
+.tadd {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  width: min(100%, 400px);
+}
+.pair.solo {
+  grid-template-columns: minmax(0, 1fr) !important;
+}

@@ -1,0 +1,17 @@
+/* The parts around the pages: signing in, first questions, loading and notices */
+.gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; position: relative; }
+.gate > .card { width: 100%; max-width: 420px; padding: 34px; box-sizing: border-box; }
+.gate .brand { padding: 0; margin-bottom: 26px; }
+.gate p { margin: 8px 0 24px; font-size: var(--t2); line-height: 1.5; }
+.gate form { display: grid; gap: 16px; }
+.gate .btn-main { justify-content: center; width: 100%; }
+.gate .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gate .pick { display: flex; gap: 8px; }
+.gate .ways { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 20px; }
+.fault { color: var(--xa8435f); font-size: var(--t1); font-weight: 500; }
+.fault:empty { display: none; }
+.appspin { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--xd3ccd8); border-top-color: var(--x47193f); animation: appspin 0.9s linear infinite; }
+@keyframes appspin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .appspin { animation-duration: 3s; } }
+.notice { position: fixed; z-index: 60; left: 50%; bottom: 22px; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 32px)); padding: 14px 20px; font-size: var(--t2); box-sizing: border-box; }
+@media (max-width: 860px) { .notice { bottom: 92px; } }

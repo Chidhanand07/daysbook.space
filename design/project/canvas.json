@@ -1,0 +1,109 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-30T00:00:00Z"
+ },
+ "title": "Daybook 2027 — Dashboard Design",
+ "launch": {
+  "view": "focused",
+  "file": "Main.dc.html"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1560,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Overview"
+  },
+  "Gym.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1800,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Gym"
+  },
+  "Reading.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 1350,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Books"
+  },
+  "Goals.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 1640,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Goals"
+  },
+  "Food.dc.html": {
+   "x": 0,
+   "y": 1920,
+   "w": 1280,
+   "h": 1820,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Food"
+  },
+  "Health.dc.html": {
+   "x": 1360,
+   "y": 1920,
+   "w": 1280,
+   "h": 1600,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Health"
+  },
+  "Profile.dc.html": {
+   "x": 2720,
+   "y": 1920,
+   "w": 1280,
+   "h": 2640,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Profile"
+  },
+  "Learning.dc.html": {
+   "x": 5440,
+   "y": 1920,
+   "w": 1280,
+   "h": 1850,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Learning board"
+  },
+  "Planner.dc.html": {
+   "x": 4080,
+   "y": 1920,
+   "w": 1280,
+   "h": 900,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Learning calendar"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Gym.dc.html",
+  "Reading.dc.html",
+  "Planner.dc.html",
+  "Learning.dc.html",
+  "Goals.dc.html",
+  "Food.dc.html",
+  "Health.dc.html",
+  "Profile.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

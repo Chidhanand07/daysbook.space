@@ -1,0 +1,27 @@
+<section class="glass card anacard" style="margin-bottom:var(--gap)">
+      <div class="head"><h2 class="h2">Analytics</h2><div class="end anpick"><sc-if value="{{anMany}}" hint-placeholder-val="{{true}}"><select class="in" aria-label="What to show" value="{{anMetric}}" onChange="{{onAnMetric}}"><sc-for list="{{anMetrics}}" as="o" hint-placeholder-count="3"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></sc-if><select class="in" aria-label="Time range" value="{{anRange}}" onChange="{{onAnRange}}"><sc-for list="{{anRanges}}" as="o" hint-placeholder-count="4"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></div></div>
+      <div class="seg antabs" role="group" aria-label="Activity"><sc-for list="{{anTabs}}" as="m" hint-placeholder-count="5"><button class="{{m.cls}}" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.name}}</button></sc-for></div>
+      <div class="angrid">
+        <div class="anmain">
+          <div class="anhead"><b>{{anBig}}</b><span>{{anUnit}}</span><em>{{anVs}}</em></div>
+          <sc-if value="{{anHas}}" hint-placeholder-val="{{true}}">
+            <div class="anplot" role="group" aria-label="{{anAria}}">
+              <sc-if value="{{anGoalOn}}" hint-placeholder-val="{{true}}"><div class="angoal" style="bottom:{{anGoalAt}}"></div></sc-if>
+              <sc-if value="{{anIsLine}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{anPts}}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></sc-if>
+              <sc-for list="{{anBars}}" as="b" hint-placeholder-count="30"><button class="{{b.cls}}" title="{{b.tip}}" aria-label="{{b.tip}}" onClick="{{b.pick}}"><u style="height:{{b.h}}; background:{{b.bg}}"></u><s style="bottom:{{b.dot}}"></s></button></sc-for>
+            </div>
+            <div class="anaxis" aria-hidden="true"><sc-for list="{{anBars}}" as="b" hint-placeholder-count="30"><span><i>{{b.label}}</i></span></sc-for></div>
+          </sc-if>
+          <sc-if value="{{anNone}}" hint-placeholder-val="{{false}}"><div class="panel anempty"><b>Nothing logged in this time</b><a class="link" href="{{anHref}}">Open {{anName}}</a></div></sc-if>
+          <div class="anfoot"><div class="muted anread" role="status">{{anRead}}</div><sc-if value="{{anKeyOn}}" hint-placeholder-val="{{true}}"><div class="ankey muted"><span class="kg">{{anKeyGood}}</span><sc-if value="{{anKeyTwo}}" hint-placeholder-val="{{true}}"><span class="kl">{{anKeyLow}}</span></sc-if><span class="kd">{{anGoal}}</span></div></sc-if></div>
+        </div>
+        <div class="anside">
+          <h3>{{anListName}}</h3>
+          <sc-for list="{{anList}}" as="r" hint-placeholder-count="4"><div class="anrow"><div><span>{{r.name}}</span><b>{{r.text}}</b></div><sc-if value="{{r.bar}}" hint-placeholder-val="{{true}}"><p><u style="width:{{r.w}}"></u></p></sc-if></div></sc-for>
+          <sc-if value="{{anListNone}}" hint-placeholder-val="{{false}}"><div class="muted">{{anListEmpty}}</div></sc-if>
+        </div>
+      </div>
+      <div class="anfacts"><sc-for list="{{anFacts}}" as="f" hint-placeholder-count="4"><div><b>{{f.value}}</b><span class="muted">{{f.name}}</span></div></sc-for></div>
+    </section>
+
+    

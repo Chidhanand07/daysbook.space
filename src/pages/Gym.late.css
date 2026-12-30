@@ -1,0 +1,35 @@
+/* Loaded after the theme */
+.exname {
+  border-radius: 8px;
+}
+.exname:hover b {
+  color: var(--acc);
+}
+.exrow:has(.exname.lit),
+.crow:has(.exname.lit) {
+  background: var(--xefecf1);
+  border-radius: 10px;
+  box-shadow:
+    -8px 0 0 var(--xefecf1),
+    8px 0 0 var(--xefecf1);
+}
+.exname.lit b {
+  color: var(--acc);
+}
+.flat path[data-m] {
+  cursor: pointer;
+  transition: fill 0.35s;
+}
+.mrow.on b {
+  font-weight: 700;
+  color: var(--acc) !important;
+}
+.mrow.on i {
+  transform: scale(1.6);
+}
+.mpick {
+  line-height: 1.45;
+}
+.mpick .link {
+  margin-left: 6px;
+}

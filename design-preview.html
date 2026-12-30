@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daybook — 2027 · Design Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  color-scheme: dark;
+  --bg-0:#0a0b12; --ink-0:#f3f1ea; --ink-1:#c9c7d6; --ink-2:#8c8aa0; --ink-3:#605f72;
+  --amber:#e8b876; --amber-soft:#e8b87633; --teal:#6fd3c7; --teal-soft:#6fd3c733;
+  --rose:#e08b9b; --violet:#a89bf0;
+  --glass-fill: rgba(28,30,46,0.72); --glass-fill-strong: rgba(34,36,54,0.88);
+  --edge-top: rgba(255,255,255,0.14); --edge-bottom: rgba(0,0,0,0.35);
+  --blur: 22px;
+  --r-lg:28px; --r-md:20px; --r-sm:14px;
+  --shadow: 0 20px 60px -20px rgba(0,0,0,.65), 0 2px 10px rgba(0,0,0,.3);
+  --font-display:"Fraunces","Iowan Old Style",Georgia,serif;
+  --font-body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; font-family:var(--font-body); color:var(--ink-0); background:var(--bg-0);
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+.bg{position:fixed; inset:0; z-index:-1; overflow:hidden; background:var(--bg-0);}
+.bg::before,.bg::after,.bg .orb3{content:""; position:absolute; border-radius:50%; filter:blur(120px); opacity:.55;}
+.bg::before{width:760px;height:760px;top:-220px;left:-160px;background:radial-gradient(circle at 30% 30%,#7a5cff 0%,transparent 70%);}
+.bg::after{width:640px;height:640px;bottom:-180px;right:-140px;background:radial-gradient(circle at 60% 60%,#2fb8b0 0%,transparent 70%);}
+.bg .orb3{width:520px;height:520px;top:28%;right:8%;background:radial-gradient(circle,#e8b876 0%,transparent 72%);opacity:.22;}
+.bg .grain{position:absolute;inset:0;opacity:.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+.glass{
+  position:relative; background:var(--glass-fill);
+  backdrop-filter: blur(var(--blur)) saturate(160%); -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+  border-radius:var(--r-lg); border:1px solid rgba(255,255,255,.08);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--edge-top), inset 0 -1px 0 var(--edge-bottom);
+}
+.glass::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1px;
+  background:linear-gradient(165deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.06) 18%, rgba(255,255,255,0) 40%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none;
+}
+.glass-strong{background:var(--glass-fill-strong);}
+
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ---------- layout ---------- */
+.shell{max-width:1240px; margin:0 auto; padding:36px 28px 80px;}
+.topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; flex-wrap:wrap; gap:14px;}
+.brand{display:flex; align-items:center; gap:12px;}
+.brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,var(--amber),#c98f4a); box-shadow:0 6px 16px -4px rgba(232,184,118,.55);}
+.brand h1{font-family:var(--font-display); font-weight:500; font-size:22px; margin:0; letter-spacing:.2px;}
+.brand span{color:var(--ink-2); font-size:13px;}
+.datebar{color:var(--ink-2); font-size:14px; text-align:right;}
+.datebar b{color:var(--ink-0); font-weight:600; display:block; font-size:15px;}
+
+/* smart input */
+.smart-input{padding:8px 8px 8px 22px; display:flex; align-items:center; gap:12px; margin-bottom:26px;}
+.smart-input input{
+  flex:1; background:transparent; border:none; outline:none; color:var(--ink-0);
+  font-size:16px; font-family:var(--font-body); padding:12px 0;
+}
+.smart-input input::placeholder{color:var(--ink-3);}
+.smart-input button{
+  border:none; cursor:pointer; padding:12px 22px; border-radius:var(--r-sm); font-weight:600; font-size:14px;
+  background:linear-gradient(160deg,var(--amber),#cf9c57); color:#1b1206;
+  box-shadow:0 8px 20px -8px rgba(232,184,118,.65), inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.smart-input button:hover{transform:translateY(-1px); box-shadow:0 10px 24px -8px rgba(232,184,118,.8), inset 0 1px 0 rgba(255,255,255,.6);}
+.smart-input button:active{transform:translateY(0px) scale(.98);}
+.smart-hint{font-size:12px; color:var(--ink-3); padding:0 22px 14px; margin-top:-18px; display:flex; gap:8px; flex-wrap:wrap;}
+.chip{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:999px; padding:3px 10px; font-size:11.5px; color:var(--ink-2);}
+.flash{position:fixed; left:50%; top:26px; transform:translate(-50%,-140%); z-index:40; padding:12px 20px; border-radius:14px; font-size:13.5px; display:flex; align-items:center; gap:8px; transition:transform .35s cubic-bezier(.2,.9,.3,1.1);}
+.flash.show{transform:translate(-50%,0);}
+.flash b{color:var(--teal);}
+
+.grid{display:grid; grid-template-columns: 340px 1fr 1fr; gap:22px; align-items:start;}
+@media (max-width: 1040px){ .grid{grid-template-columns: 1fr 1fr;} .ring-col{grid-column:1 / -1;} }
+@media (max-width: 680px){ .grid{grid-template-columns: 1fr;} }
+
+.card{padding:24px; margin-bottom:22px;}
+.card h2{font-family:var(--font-display); font-weight:500; font-size:17px; margin:0 0 16px; display:flex; align-items:center; gap:10px; letter-spacing:.2px;}
+.card h2 .dot{width:8px;height:8px;border-radius:50%;}
+.card h2 small{margin-left:auto; font-family:var(--font-body); font-weight:500; font-size:12px; color:var(--ink-2);}
+
+/* ring */
+.ring-card{padding:30px 24px; text-align:center;}
+.ring-wrap{position:relative; width:188px; height:188px; margin:6px auto 18px;}
+.ring-wrap svg{transform:rotate(-90deg); filter:drop-shadow(0 6px 18px rgba(232,184,118,.25));}
+.ring-wrap .pct{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.ring-wrap .pct b{font-family:var(--font-display); font-size:40px; font-weight:500;}
+.ring-wrap .pct span{font-size:12px; color:var(--ink-2); margin-top:2px; letter-spacing:.4px; text-transform:uppercase;}
+.ring-sub{color:var(--ink-2); font-size:13.5px; line-height:1.5;}
+.ring-sub b{color:var(--ink-0);}
+
+/* tasks */
+.task-row{display:flex; align-items:center; gap:12px; padding:10px 4px; border-radius:12px; transition:background .15s ease;}
+.task-row:hover{background:rgba(255,255,255,.04);}
+.task-row.done .task-label{color:var(--ink-3); text-decoration:line-through;}
+.checkbox{width:21px;height:21px;border-radius:7px;border:1.5px solid rgba(255,255,255,.22); flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s ease; background:rgba(255,255,255,.03);}
+.checkbox.on{background:linear-gradient(160deg,var(--teal),#3d9b90); border-color:transparent; box-shadow:0 4px 12px -4px rgba(111,211,199,.6);}
+.checkbox svg{width:12px;height:12px; opacity:0; transform:scale(.6); transition:all .15s ease;}
+.checkbox.on svg{opacity:1; transform:scale(1);}
+.task-label{flex:1; font-size:14.5px;}
+.tag{font-size:10.5px; color:var(--ink-2); background:rgba(255,255,255,.05); padding:3px 9px; border-radius:999px; border:1px solid rgba(255,255,255,.06);}
+
+/* health */
+.stat-row{display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.05);}
+.stat-row:last-child{border-bottom:none;}
+.supp-name{font-size:14px;}
+.supp-streak{font-size:11.5px; color:var(--amber); display:flex; align-items:center; gap:4px;}
+.pill-toggle{width:38px; height:22px; border-radius:999px; background:rgba(255,255,255,.08); position:relative; cursor:pointer; flex-shrink:0; transition:background .2s ease; border:1px solid rgba(255,255,255,.06);}
+.pill-toggle .knob{position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:var(--ink-3); transition:all .2s ease;}
+.pill-toggle.on{background:var(--teal-soft);}
+.pill-toggle.on .knob{left:18px; background:var(--teal); box-shadow:0 2px 6px rgba(111,211,199,.5);}
+
+.water-row{display:flex; gap:7px; margin:6px 0 2px;}
+.drop{width:26px; height:32px; cursor:pointer; opacity:.25; transition:all .15s ease; flex-shrink:0;}
+.drop.filled{opacity:1; filter:drop-shadow(0 3px 8px rgba(111,211,199,.4));}
+.water-label{font-size:12.5px; color:var(--ink-2); margin-top:4px;}
+
+.food-tag{display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.07); padding:7px 12px; border-radius:999px; font-size:13px; margin:4px 6px 0 0;}
+
+/* reading */
+.book-cover{width:52px; height:76px; border-radius:7px; background:linear-gradient(150deg,#6b5b3f,#3c3022); flex-shrink:0; box-shadow:0 8px 18px -6px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.08);}
+.book-head{display:flex; gap:14px; align-items:center; margin-bottom:16px;}
+.book-title{font-family:var(--font-display); font-size:16px; font-weight:500;}
+.book-author{color:var(--ink-2); font-size:12.5px; margin-top:2px;}
+.progress-track{height:7px; border-radius:999px; background:rgba(255,255,255,.07); overflow:hidden; margin:10px 0 6px;}
+.progress-fill{height:100%; border-radius:999px; background:linear-gradient(90deg,var(--violet),#7d6ef0);}
+.progress-meta{display:flex; justify-content:space-between; font-size:12px; color:var(--ink-2);}
+.quote{font-family:var(--font-display); font-style:italic; font-size:14px; line-height:1.6; color:var(--ink-1); border-left:2px solid var(--violet); padding-left:14px; margin-top:16px;}
+
+/* people */
+.person-row{display:flex; align-items:center; gap:12px; padding:9px 0;}
+.avatar{width:34px;height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; color:#1b1206;}
+.person-meta{flex:1;}
+.person-name{font-size:14px; font-weight:500;}
+.person-sub{font-size:11.5px; color:var(--ink-2); text-transform:capitalize;}
+.person-when{font-size:11.5px; color:var(--ink-3);}
+
+/* goals */
+.goal-row{margin-bottom:16px;}
+.goal-row:last-child{margin-bottom:0;}
+.goal-top{display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:7px;}
+.goal-top b{font-weight:600;}
+.goal-top span{color:var(--ink-2); font-size:12px;}
+
+.add-row{display:flex; align-items:center; gap:8px; margin-top:14px; padding-top:14px; border-top:1px dashed rgba(255,255,255,.08);}
+.add-row input{flex:1; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:9px 12px; color:var(--ink-0); font-size:13px; outline:none;}
+.add-row input::placeholder{color:var(--ink-3);}
+.add-row button{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); color:var(--ink-0); border-radius:10px; padding:9px 14px; cursor:pointer; font-size:13px; font-weight:600;}
+.add-row button:hover{background:rgba(255,255,255,.14);}
+
+.footer-note{text-align:center; color:var(--ink-3); font-size:12px; margin-top:30px;}
+</style>
+</head>
+<body>
+<div class="bg"><span class="orb3"></span><div class="grain"></div></div>
+
+<div class="flash glass glass-strong" id="flash"></div>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark"></div>
+      <div>
+        <h1>Daybook</h1>
+        <span>your day, in one glance</span>
+      </div>
+    </div>
+    <div class="datebar">
+      <b id="dateLabel">Wednesday, December 30, 2027</b>
+      <span>Day 364 of 2027</span>
+    </div>
+  </div>
+
+  <div class="smart-input glass">
+    <input id="smartInput" type="text" placeholder="Type anything — “took zinc, read 20 pages, called Mom”…" />
+    <button id="smartBtn">Sort it</button>
+  </div>
+  <div class="smart-hint">
+    <span class="chip">try: “gym done, drank 2 cups water”</span>
+    <span class="chip">try: “finished chapter 9, texted Alex”</span>
+  </div>
+
+  <div class="grid">
+    <!-- column 1: ring + goals -->
+    <div class="ring-col">
+      <div class="card glass glass-strong ring-card">
+        <div class="ring-wrap">
+          <svg width="188" height="188" viewBox="0 0 188 188">
+            <circle cx="94" cy="94" r="82" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="14"/>
+            <circle id="ringProgress" cx="94" cy="94" r="82" fill="none" stroke="url(#ringGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="515.2" stroke-dashoffset="515.2"/>
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e8b876"/>
+                <stop offset="100%" stop-color="#6fd3c7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="pct"><b id="pctLabel">52%</b><span>today</span></div>
+        </div>
+        <div class="ring-sub">You've closed <b id="doneCount">2 of 4</b> tasks today —<br/>finish strong.</div>
+      </div>
+
+      <div class="card glass">
+        <h2><span class="dot" style="background:var(--rose)"></span>2027 Goals</h2>
+        <div id="goalsList"></div>
+      </div>
+    </div>
+
+    <!-- column 2: tasks + reading -->
+    <div>
+      <div class="card glass">
+        <h2><span class="dot" style="background:var(--amber)"></span>Today's Tasks<small id="taskCount"></small></h2>
+        <div id="taskList"></div>
+        <div class="add-row">
+          <input id="taskInput" type="text" placeholder="Add a task…" />
+          <button id="taskAddBtn">Add</button>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <h2><span class="dot" style="background:var(--violet)"></span>Reading</h2>
+        <div class="book-head">
+          <div class="book-cover"></div>
+          <div>
+            <div class="book-title">Atomic Habits</div>
+            <div class="book-author">James Clear</div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:64%"></div></div>
+        <div class="progress-meta"><span>Page 211 of 320</span><span>64%</span></div>
+        <div class="quote">“You do not rise to the level of your goals. You fall to the level of your systems.”</div>
+      </div>
+    </div>
+
+    <!-- column 3: health + people -->
+    <div>
+      <div class="card glass">
+        <h2><span class="dot" style="background:var(--teal)"></span>Health</h2>
+
+        <div class="stat-row">
+          <span class="supp-name">Workout</span>
+          <div class="pill-toggle on" id="workoutToggle"><div class="knob"></div></div>
+        </div>
+        <div id="suppList"></div>
+
+        <div style="margin-top:14px;">
+          <div class="water-label" id="waterLabel">5 / 8 cups of water</div>
+          <div class="water-row" id="waterRow"></div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div class="water-label" style="margin-bottom:6px;">Food log</div>
+          <div id="foodList"></div>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <h2><span class="dot" style="background:#8fb3e8"></span>People</h2>
+        <div id="peopleList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">Design preview · Daybook for 2027 · liquid‑glass UI, fully interactive, no backend wired yet</div>
+</div>
+
+<script>
+const state = {
+  tasks: [
+    {id:1, label:"Finish quarterly deck", done:true, tag:"Work"},
+    {id:2, label:"Gym — push day", done:true, tag:"Health"},
+    {id:3, label:"Cook dinner", done:false, tag:"Home"},
+    {id:4, label:"Pack for Denver trip", done:false, tag:"Home"},
+  ],
+  workout: true,
+  supplements: [
+    {id:1,name:"Zinc",on:true,streak:14},
+    {id:2,name:"Vitamin D3",on:true,streak:31},
+    {id:3,name:"Magnesium",on:false,streak:6},
+    {id:4,name:"Omega-3",on:false,streak:2},
+  ],
+  water: 5, waterGoal: 8,
+  food: ["Oats + blueberries","Grilled chicken bowl"],
+  people: [
+    {name:"Mom", method:"called", when:"9:14 AM", color:"#e8b876"},
+    {name:"Alex", method:"texted", when:"12:40 PM", color:"#6fd3c7"},
+    {name:"Priya", method:"saw", when:"Yesterday", color:"#e08b9b"},
+  ],
+  goals: [
+    {label:"Run a half marathon", pct:57, meta:"longest run: 7.5 of 13.1 mi"},
+    {label:"Read 24 books", pct:71, meta:"17 of 24 books"},
+    {label:"Save for Japan trip", pct:57, meta:"$3,400 of $6,000"},
+  ],
+};
+
+const $ = (s)=>document.querySelector(s);
+const checkSvg = `<svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.5L13 4.5" stroke="#102018" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function flash(msg){
+  const el = $("#flash");
+  el.innerHTML = msg;
+  el.classList.add("show");
+  clearTimeout(flash._t);
+  flash._t = setTimeout(()=>el.classList.remove("show"), 2200);
+}
+
+function renderTasks(){
+  const list = $("#taskList"); list.innerHTML = "";
+  state.tasks.forEach(t=>{
+    const row = document.createElement("div");
+    row.className = "task-row" + (t.done ? " done" : "");
+    row.innerHTML = `
+      <div class="checkbox ${t.done?'on':''}" data-id="${t.id}">${checkSvg}</div>
+      <div class="task-label">${t.label}</div>
+      <div class="tag">${t.tag}</div>`;
+    row.querySelector(".checkbox").onclick = ()=>{
+      t.done = !t.done; renderTasks(); renderRing();
+      if(t.done) flash(`✓ <b>${t.label}</b> marked done`);
+    };
+    list.appendChild(row);
+  });
+  $("#taskCount").textContent = state.tasks.filter(t=>t.done).length + " / " + state.tasks.length;
+}
+
+function renderSupplements(){
+  const list = $("#suppList"); list.innerHTML = "";
+  state.supplements.forEach(s=>{
+    const row = document.createElement("div");
+    row.className = "stat-row";
+    row.innerHTML = `
+      <span class="supp-name">${s.name}</span>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="supp-streak">🔥 ${s.streak}d</span>
+        <div class="pill-toggle ${s.on?'on':''}" data-id="${s.id}"><div class="knob"></div></div>
+      </div>`;
+    row.querySelector(".pill-toggle").onclick = ()=>{
+      s.on = !s.on;
+      if(s.on) s.streak += 1;
+      renderSupplements(); renderRing();
+      flash(s.on ? `✓ <b>${s.name}</b> logged — ${s.streak} day streak` : `${s.name} unmarked`);
+    };
+    list.appendChild(row);
+  });
+}
+
+function renderWater(){
+  $("#waterLabel").textContent = `${state.water} / ${state.waterGoal} cups of water`;
+  const row = $("#waterRow"); row.innerHTML = "";
+  for(let i=1;i<=state.waterGoal;i++){
+    const d = document.createElement("div");
+    d.className = "drop" + (i<=state.water ? " filled" : "");
+    d.innerHTML = `<svg viewBox="0 0 24 30" width="26" height="32"><path d="M12 1C12 1 3 13 3 19.5C3 24.5 7 28 12 28C17 28 21 24.5 21 19.5C21 13 12 1 12 1Z" fill="${i<=state.water?'#6fd3c7':'#3a3c4c'}"/></svg>`;
+    d.onclick = ()=>{ state.water = i===state.water ? i-1 : i; renderWater(); renderRing(); };
+    row.appendChild(d);
+  }
+}
+
+function renderFood(){
+  const list = $("#foodList"); list.innerHTML = "";
+  state.food.forEach(f=>{
+    const tag = document.createElement("span");
+    tag.className = "food-tag";
+    tag.textContent = "🍽 " + f;
+    list.appendChild(tag);
+  });
+}
+
+function renderPeople(){
+  const list = $("#peopleList"); list.innerHTML = "";
+  state.people.forEach(p=>{
+    const row = document.createElement("div");
+    row.className = "person-row";
+    const initials = p.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+    row.innerHTML = `
+      <div class="avatar" style="background:${p.color}">${initials}</div>
+      <div class="person-meta">
+        <div class="person-name">${p.name}</div>
+        <div class="person-sub">${p.method}</div>
+      </div>
+      <div class="person-when">${p.when}</div>`;
+    list.appendChild(row);
+  });
+}
+
+function renderGoals(){
+  const list = $("#goalsList"); list.innerHTML = "";
+  state.goals.forEach(g=>{
+    const row = document.createElement("div");
+    row.className = "goal-row";
+    row.innerHTML = `
+      <div class="goal-top"><b>${g.label}</b><span>${g.pct}%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${g.pct}%; background:linear-gradient(90deg,var(--rose),var(--amber))"></div></div>
+      <div class="goal-top" style="margin-top:4px;"><span>${g.meta}</span><span></span></div>`;
+    list.appendChild(row);
+  });
+}
+
+function renderRing(){
+  const totalItems = state.tasks.length + state.supplements.length + 1; // +1 water goal slot
+  const doneItems = state.tasks.filter(t=>t.done).length
+    + state.supplements.filter(s=>s.on).length
+    + (state.water >= state.waterGoal ? 1 : 0);
+  const pct = Math.min(100, Math.round((doneItems/totalItems)*100));
+  const circumference = 515.2;
+  const offset = circumference - (pct/100)*circumference;
+  $("#ringProgress").style.transition = "stroke-dashoffset .6s cubic-bezier(.2,.9,.3,1.1)";
+  $("#ringProgress").style.strokeDashoffset = offset;
+  $("#pctLabel").textContent = pct + "%";
+  const doneTasks = state.tasks.filter(t=>t.done).length;
+  $("#doneCount").textContent = `${doneTasks} of ${state.tasks.length}`;
+}
+
+$("#workoutToggle").onclick = ()=>{
+  state.workout = !state.workout;
+  $("#workoutToggle").classList.toggle("on", state.workout);
+  flash(state.workout ? "✓ Workout logged" : "Workout unmarked");
+};
+
+$("#taskAddBtn").onclick = ()=>{
+  const input = $("#taskInput");
+  if(!input.value.trim()) return;
+  state.tasks.push({id:Date.now(), label:input.value.trim(), done:false, tag:"New"});
+  input.value = ""; renderTasks(); renderRing();
+};
+$("#taskInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("#taskAddBtn").click(); });
+
+function parseSentence(text){
+  const parts = text.split(/,| and /i).map(s=>s.trim()).filter(Boolean);
+  const results = [];
+  parts.forEach(p=>{
+    const lower = p.toLowerCase();
+    if(/zinc|d3|vitamin|magnesium|omega/.test(lower)){
+      const supp = state.supplements.find(s=>lower.includes(s.name.toLowerCase().split(" ")[0].toLowerCase()));
+      if(supp && !supp.on){ supp.on = true; supp.streak += 1; results.push(`💊 ${supp.name} logged`); }
+    } else if(/read \d+ pages?|chapter/.test(lower)){
+      results.push(`📖 reading progress noted`);
+    } else if(/gym|workout|run|push day|pull day/.test(lower)){
+      state.workout = true; $("#workoutToggle").classList.add("on");
+      results.push(`🏋️ workout logged`);
+    } else if(/water|cup/.test(lower)){
+      const m = lower.match(/(\d+)/);
+      const n = m ? parseInt(m[1]) : 1;
+      state.water = Math.min(state.waterGoal, state.water + n);
+      results.push(`💧 +${n} water`);
+    } else if(/call|text|saw|met/.test(lower)){
+      const nameMatch = p.match(/(?:call|text|texted|called|saw|met)\s+([A-Z][a-z]+)/i);
+      const name = nameMatch ? nameMatch[1] : "someone";
+      const method = /call/.test(lower) ? "called" : /text/.test(lower) ? "texted" : "saw";
+      state.people.unshift({name, method, when:"just now", color:"#8fb3e8"});
+      results.push(`👤 ${name} added to People`);
+    } else if(/ate|lunch|dinner|breakfast|food/.test(lower)){
+      state.food.push(p);
+      results.push(`🍽 added to Food log`);
+    } else {
+      state.tasks.push({id:Date.now()+Math.random(), label:p, done:false, tag:"New"});
+      results.push(`📝 added as a task`);
+    }
+  });
+  return results;
+}
+
+$("#smartBtn").onclick = ()=>{
+  const input = $("#smartInput");
+  if(!input.value.trim()) return;
+  const results = parseSentence(input.value.trim());
+  input.value = "";
+  renderTasks(); renderSupplements(); renderWater(); renderFood(); renderPeople(); renderRing();
+  flash(results.join(" &nbsp;·&nbsp; ") || "Noted.");
+};
+$("#smartInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("#smartBtn").click(); });
+
+renderTasks(); renderSupplements(); renderWater(); renderFood(); renderPeople(); renderGoals(); renderRing();
+</script>
+</body>
+</html>
