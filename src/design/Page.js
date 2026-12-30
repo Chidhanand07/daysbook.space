@@ -62,6 +62,6 @@ export class Page extends Component {
 
 const FIELDS = {
   main: ['plans', 'active', 'data', 'bw', 'tracked', 'manual', 'skipped', 'tasks', 'log', 'cardio', 'burnDay', 'books', 'sessions', 'readBook', 'readGoal', 'workouts'],
-  learn: ['learnGoal', 'topics', 'tickets', 'studied', 'timer', 'planView', 'planRail', 'planSeed'],
+  learn: ['learnGoal', 'topics', 'tickets', 'studied', 'timer', 'planView', 'planRail', 'planSeed', 'sprints', 'targets', 'busy', 'off', 'cap'],
   goals: ['goals', 'places'],
 }

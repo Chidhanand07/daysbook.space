@@ -52,25 +52,27 @@ test('a topic can have its own hours each week', async ({ page }) => {
   const first = saved(page)
   await join(page)
   await first
-  await page.goto('/learning/topics')
-  await page.getByRole('button', { name: 'Add a topic' }).click()
-  await page.getByPlaceholder('e.g. Photography').fill('Piano')
-  await page.getByRole('button', { name: 'Custom' }).click()
-  await page.getByRole('button', { name: 'Add topic' }).click()
-  await expect(page.getByText(/Enter the hours each week/)).toBeVisible()
-  await page.getByLabel('Hours each week').fill('4.5')
-  await page.screenshot({ path: 'test-results/custom-hours.png' })
+  await page.goto('/learning/topics') // the old address still works
+  await expect(page).toHaveURL('/learning')
+  await page.getByRole('button', { name: 'Add a topic' }).first().click()
+  const popup = page.getByRole('dialog')
+  await popup.getByLabel('What are you learning?').fill('Piano')
+  await popup.getByLabel('Time you want to give it each week').selectOption('Other amount')
+  await popup.getByLabel('Hours each week').fill('')
+  await popup.getByRole('button', { name: 'Save' }).click()
+  await expect(popup.getByRole('alert')).toContainText('Enter the hours each week')
+  await popup.getByLabel('Hours each week').fill('4.5')
   const done = saved(page)
-  await page.getByRole('button', { name: 'Add topic' }).click()
+  await popup.getByRole('button', { name: 'Save' }).click()
   await done
   await page.reload()
-  await expect(page.getByText(/of 4 h 30 min this week/)).toBeVisible()
-  await page.getByRole('button', { name: 'Edit topic' }).click()
-  await expect(page.getByLabel('Hours each week')).toHaveValue('4.5')
-  await page.getByRole('button', { name: '2 h', exact: true }).click()
-  await expect(page.getByLabel('Hours each week')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Save changes' }).click()
-  await expect(page.getByText(/of 2 h this week/)).toBeVisible()
+  await expect(page.getByText('of 4 h 30 min goal')).toBeVisible()
+  await page.getByRole('button', { name: /^Piano/ }).first().click()
+  await expect(popup.getByLabel('Hours each week')).toHaveValue('4.5')
+  await popup.getByLabel('Time you want to give it each week').selectOption('2 h')
+  await expect(popup.getByLabel('Hours each week')).toHaveCount(0)
+  await popup.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('of 2 h goal')).toBeVisible()
 })
 
 for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844], [390, 420]]) test(`popups open in the middle of a ${w} by ${h} screen`, async ({ page }) => {
@@ -79,17 +81,18 @@ for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844], [390, 420]]) test(`
   await first
   await fill(page, sample.stores)
   await page.setViewportSize({ width: w, height: h })
-  const popups: [string, RegExp][] = [['/learning/topics', /Log a session/], ['/learning/topics', /ticket/i], ['/learning', /ticket/i]]
+  const popups: [string, RegExp][] = [['/learning', /Log time/], ['/learning', /Add a topic/], ['/learning/board', /Create ticket/], ['/learning/calendar', /Create ticket/]]
   for (const [path, button] of popups) {
     await page.goto(path)
     await page.getByRole('button', { name: button }).first().click()
     await expect(page.locator('.dlg')).toBeVisible()
+    await page.locator('.dlg').evaluate((e) => Promise.all(e.getAnimations().map((x) => x.finished))) // it slides in
     const box = (await page.locator('.dlg').boundingBox())!
     expect(Math.abs(box.x + box.width / 2 - w / 2)).toBeLessThan(12)
     if (box.height < h - 48) expect(Math.abs(box.y + box.height / 2 - h / 2)).toBeLessThan(3)
     else expect(box.y).toBeGreaterThanOrEqual(0) // the top can always be reached
     // nothing, such as the menu bar, may lie on top of the popup
-    expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.shade'), [w / 2, Math.max(box.y + 6, 30)] as const)).toBe(true)
+    expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.shadowRoot?.elementFromPoint(x, y)?.closest('.shade'), [w / 2, Math.max(box.y + 6, 30)] as const)).toBe(true)
     await page.screenshot({ path: `test-results/shots/${w}x${h}${path.replaceAll('/', '_')}_${String(button).slice(1, 4)}.png` })
   }
 })

@@ -22,13 +22,24 @@ export type Main = {
 export type Topic = {
   id: string; title: string; source: string; why?: string; week?: string; code: string; seq: number; total: string; base: number
   status: string; finished: string; forced: boolean; notes: string; links: { id: string; name: string; url: string }[]
+  sections?: Section[]
 }
+/** s: how far, from 0 not started to 3 confident. at: the day that last changed */
+export type Lesson = { id: string; name: string; about?: string; s: number; at: string }
+export type Section = { title: string; links: { n: string; u: string }[]; topics: Lesson[] }
 export type Ticket = {
   id: string; n: number; topic: string; title: string; note: string; due: string; plan?: unknown; status: string; log: { to: string; at: number }[]
+  type?: string; lesson?: string; ask?: string; who?: string; steps?: { t: string; d: boolean }[]; sprint?: string
 }
+export type Sprint = { id: string; name: string; goal: string; from: string; to: string; topics: string[]; state: string }
+export type Target = { id: string; sub: string; name: string; date: string; at: number | null; mods: number[] }
+export type Busy = { id: string; name: string; kind: string; days: number[]; at: number; len: number }
 export type Study = { id: string; topic: string; ticket: string; date: string; min: number; lessons: number; note: string }
 export type Learn = {
   learnGoal: string; topics: Topic[]; tickets: Ticket[]; studied: Study[]; timer: unknown; planView?: unknown; planRail?: unknown; planSeed?: number
+  sprints?: Sprint[]; targets?: Target[]; busy?: Busy[]
+  /** busy times skipped once, as "id|day", and the most minutes to plan on one day */
+  off?: Record<string, 1>; cap?: number
 }
 /** n name, s serving, v ten nutrients, q quantity, e eaten */
 export type Food = { id: string; n: string; s: string; v: number[]; q: number; e?: boolean }

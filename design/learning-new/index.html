@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daysbook Learning rebuild</title>
+<meta name="claude:search" content="A working design for the Learning part of the Daysbook planner, for anyone who is learning: a working engineer, a student or someone teaching themselves. It has topics split into sections and lessons, target dates, a sprint board with a backlog, and a calendar that fits learning around busy times. Plum, orange and peach cards on lilac grey. Also: learning tracker, skill tracker, kanban board, weekly learning goals.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="year" aria-hidden="true">2027</div>
+<div class="nav"><b><i></i>Daysbook</b><span>Overview</span><span>Gym</span><span>Books</span><span class="on">Learning</span><span>Goals</span><span>Food</span><span>Health</span><span>Profile</span><button data-a="look" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg></button></div>
+<main id="app"></main>
+<div id="pop"></div>
+<div id="msg" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

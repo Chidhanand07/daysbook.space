@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { Photos, diff, emptyRows, toRows, toStores } from '../src/data/rows'
+import { ADDED, Photos, diff, emptyRows, toRows, toStores, withoutAdded } from '../src/data/rows'
+import { fromStore, toStore } from '../src/pages/learning/model'
 import type { Stores } from '../src/data/types'
 import sample from './fixtures/sample.json'
 
@@ -59,6 +60,40 @@ describe('rows', () => {
     const rows = toRows(now, emptyRows(), ph, today)
     expect(rows.tasks.get('t')!.label).toHaveLength(500)
     expect(rows.cardio.get('c')).toMatchObject({ minutes: 90000, distance_km: null, kcal: null })
+  })
+})
+
+describe('learning', () => {
+  const L = stores.learn, now = '2026-12-30', topic = L.topics[0]
+
+  it('carries everything from before there were sprints', () => {
+    const plan = (on: string, date: string) => ({ ...L.tickets[0], id: on, status: 'todo', due: '', log: [{ to: 'todo', at: 1 }], plan: on === 'time' ? { on, date, at: 1140, len: 45 } : { on, date } })
+    const old = { ...L, topics: [{ ...topic, week: '270', notes: 'Mine', links: [{ id: 'a', name: 'Site', url: 'https://example.com' }] }, ...L.topics.slice(1)], tickets: [...L.tickets, plan('time', now), plan('week', '2026-12-28')] }
+    const D = fromStore(old, now), back = toStore(D, old, now)
+    expect(back.topics[0]).toMatchObject({ title: topic.title, week: '270', notes: 'Mine', source: topic.source, sections: [{ title: 'Basics', links: [{ n: 'Site', u: 'https://example.com' }], topics: [] }] })
+    expect(back.studied).toEqual(L.studied)
+    expect(back.tickets.map((k: { id: string; title: string; note: string; status: string; n: number; log: unknown }) => [k.id, k.title, k.note, k.status, k.n, k.log])).toEqual(old.tickets.map((k) => [k.id, k.title, k.note, k.status, k.n, k.log]))
+    expect(D.sprints).toMatchObject([{ id: 's1', state: 'active', from: '2026-12-28', to: '2027-01-10' }])
+    expect(D.tickets.filter((k: { status: string; sprint: string }) => k.status !== 'done' && k.sprint !== 's1')).toEqual([])
+    expect(D.tickets.find((k: { id: string }) => k.id === 'time')).toMatchObject({ plan: { date: now, at: 1140, len: 45 } })
+    expect(D.tickets.find((k: { id: string }) => k.id === 'week')).toMatchObject({ plan: null, due: '2027-01-03' })
+  })
+
+  it('gives the page back what it saved, through the database rows', () => {
+    const D = fromStore(L, now)
+    D.targets.push({ id: 'x', sub: topic.id, name: 'Exam', date: '2027-02-01', at: null, mods: [0] })
+    D.busy.push({ id: 'b', name: 'Work', kind: 'Work', days: [0, 1], at: 540, len: 480 })
+    D.off = { ['b|' + now]: 1, 'b|2020-01-01': 1 }
+    D.cap = 60
+    const ph = photos(), learn = toStore(D, L, now), rows = toRows({ ...stores, learn }, emptyRows(), ph, today), again = toStores(rows, ph)
+    expect(diff(rows, toRows(again, rows, ph, today), '2000-01-01').count).toBe(0)
+    expect(fromStore(again.learn, now)).toEqual({ ...D, off: { ['b|' + now]: 1 } })
+  })
+
+  it('leaves out the newer columns when an older copy is sent', () => {
+    const rows = withoutAdded(toRows(stores, emptyRows(), photos(), today))
+    for (const [t, names] of Object.entries(ADDED)) for (const r of rows[t].values()) for (const n of names) expect(r).not.toHaveProperty(n)
+    expect(rows.tickets.size).toBe(L.tickets.length)
   })
 })
 

@@ -79,7 +79,7 @@ Signing in always asks the server once, even if the saved copy is new. The sign-
 
 ## 5. Tables
 
-The SQL is in [the tables migration](../migrations/20261230190000_tables.sql). There are 25 tables for customer data:
+The SQL is in [`migrations`](../migrations). There are 28 tables for customer data:
 
 | Area | Table | One row is |
 |---|---|---|
@@ -95,8 +95,11 @@ The SQL is in [the tables migration](../migrations/20261230190000_tables.sql). T
 | **Books** | `books` | One book |
 | | `reading_sessions` | One time they read |
 | | `book_quotes` | One favourite line, with its page and their thought |
-| **Learning** | `topics` | One topic, such as Spanish |
-| | `tickets` | One piece of work, with notes and calendar time |
+| **Learning** | `topics` | One topic, such as Spanish, with its sections and lessons |
+| | `sprints` | A named stretch of time with chosen topics |
+| | `tickets` | One piece of work, with notes, calendar time, and its sprint or the backlog |
+| | `target_dates` | A date to be ready for, such as an exam or an interview |
+| | `busy_times` | Hours taken every week, such as work or classes |
 | | `study_sessions` | One time they studied |
 | **Goals** | `goals` | A short, yearly or long goal. It can sit under a bigger one |
 | | `goal_entries`, `goal_steps` | Progress, and steps to tick |

@@ -9,12 +9,18 @@ export type Rows = Record<string, Map<string, Row>>
 export const KEYS: Record<string, string[]> = {
   profiles: [], photos: ['id'], tasks: ['id'], body_entries: ['day'], day_log: ['day'], supplements: ['id'], workout_plans: ['id'],
   workout_days: ['plan_id', 'day'], workout_exercises: ['plan_id', 'day', 'id'], exercise_muscles: ['exercise'], cardio: ['id'], saved_workouts: ['id'],
-  books: ['id'], reading_sessions: ['id'], book_quotes: ['book_id', 'id'], topics: ['id'], tickets: ['id'], study_sessions: ['id'], goals: ['id'],
+  books: ['id'], reading_sessions: ['id'], book_quotes: ['book_id', 'id'], topics: ['id'], sprints: ['id'], tickets: ['id'], target_dates: ['id'], busy_times: ['id'], study_sessions: ['id'], goals: ['id'],
   goal_entries: ['goal_id', 'id'], goal_steps: ['goal_id', 'id'], places: ['id'], custom_foods: ['id'], meal_items: ['day', 'id'], saved_meals: ['id'],
 }
 export const TABLES = Object.keys(KEYS)
 /** Tables that grow with every day. Only their recent rows are loaded again; older ones stay on the device */
 export const DATED = new Set(['day_log', 'workout_days', 'workout_exercises', 'cardio', 'reading_sessions', 'study_sessions', 'meal_items'])
+
+/** Columns added after the first release. A copy kept by an older version of the app knows nothing about them */
+export const ADDED: Record<string, string[]> = { topics: ['sections'], tickets: ['kind', 'lesson_id', 'question', 'ask_who', 'steps', 'sprint_id'] }
+export const withoutAdded = (rows: Rows): Rows => ({
+  ...rows, ...Object.fromEntries(Object.entries(ADDED).map(([t, names]) => [t, new Map([...rows[t]].map(([k, r]) => [k, Object.fromEntries(Object.entries(r).filter(([n]) => !names.includes(n)))]))])),
+})
 
 export const emptyRows = (): Rows => Object.fromEntries(TABLES.map((t) => [t, new Map<string, Row>()]))
 export const keyOf = (table: string, row: Row) => KEYS[table].map((k) => row[k]).join('|')
@@ -69,7 +75,7 @@ export function toRows(st: Stores, prev: Rows, photos: Photos, today: string): R
     weekly_checkin: me.weekly ?? true, hidden_sections: me.hide ?? [],
     goals: { burn: main.burnDay, read: main.readGoal, learn: learn.learnGoal, aims: food.aims, waterL: health.waterL ?? null, water: health.water ?? null, aimKg: health.aimKg },
     active_plan: main.active, current_book: main.readBook, tracked_lifts: main.tracked, manual_lifts: main.manual, skipped_week: date(main.skipped),
-    timer: learn.timer ?? null, planner: { view: learn.planView ?? null, rail: learn.planRail ?? null, seed: learn.planSeed ?? null },
+    timer: learn.timer ?? null, planner: { view: learn.planView ?? null, rail: learn.planRail ?? null, seed: learn.planSeed ?? null, ...(learn.cap ? { cap: learn.cap } : {}), ...(learn.off && Object.keys(learn.off).length ? { off: learn.off } : {}) },
   })
   list('tasks', main.tasks, (t) => ({ id: t.id, label: cut(t.label, 500), done_on: t.done ? (prev.tasks.get(t.id)?.done_on ?? today) : null }))
   main.bw.forEach((b) => put('body_entries', { day: b.date, weight_kg: number(b.kg, 2000), height_cm: number(b.cm, 1000, 1) }))
@@ -116,11 +122,15 @@ export function toRows(st: Stores, prev: Rows, photos: Photos, today: string): R
 
   list('topics', learn.topics, (t) => ({
     id: t.id, title: cut(t.title, 300), source: cut(t.source, 300), why: cut(t.why, 5000), week_goal: cut(t.week, 20), code: cut(t.code, 40), last_number: t.seq,
-    status: t.status, finished_on: date(t.finished), notes: cut(t.notes, 50000), links: t.links,
+    status: t.status, finished_on: date(t.finished), notes: cut(t.notes, 50000), links: t.links, sections: t.sections ?? [],
   }))
   const topics = new Set(learn.topics.map((t) => t.id))
+  list('sprints', learn.sprints ?? [], (x) => ({ id: x.id, name: cut(x.name, 100), goal: cut(x.goal, 300), from_day: x.from, to_day: x.to, topic_ids: x.topics, state: x.state }))
+  list('target_dates', (learn.targets ?? []).filter((x) => topics.has(x.sub)), (x) => ({ id: x.id, topic_id: x.sub, name: cut(x.name, 100), day: x.date, at: x.at, sections: x.mods }))
+  list('busy_times', learn.busy ?? [], (x) => ({ id: x.id, name: cut(x.name, 100), kind: cut(x.kind, 20), weekdays: x.days, at: x.at, minutes: x.len }))
   list('tickets', learn.tickets.filter((k) => topics.has(k.topic)), (k) => ({
     id: k.id, topic_id: k.topic, number: k.n, title: cut(k.title, 500), note: cut(k.note, 50000), due_day: date(k.due), plan: k.plan ?? null, status: k.status, log: k.log,
+    kind: cut(k.type ?? 'Learn', 20), lesson_id: k.lesson ?? '', question: cut(k.ask, 5000), ask_who: cut(k.who, 60), steps: k.steps ?? [], sprint_id: k.sprint ?? '',
   }))
   list('study_sessions', learn.studied, (x) => ({ id: x.id, topic_id: topics.has(x.topic) ? x.topic : null, ticket_id: x.ticket, day: x.date, minutes: number(x.min, 99999, 1), note: cut(x.note, 5000) }))
 
@@ -200,10 +210,15 @@ export function toStores(rows: Rows, photos: Photos): Stores {
     learn: {
       learnGoal: set.learn ?? '30', timer: p.timer ?? null, planSeed: p.planner?.seed ?? 1,
       ...(p.planner?.view != null ? { planView: p.planner.view } : {}), ...(p.planner?.rail != null ? { planRail: p.planner.rail } : {}),
+      off: p.planner?.off ?? {}, cap: p.planner?.cap ?? 0,
       topics: inOrder(rows.topics).map((r) => ({
-        id: r.id, title: r.title, source: r.source, why: r.why, week: r.week_goal, code: r.code, seq: r.last_number, total: '', base: 0, status: r.status, finished: r.finished_on ?? '', forced: false, notes: r.notes, links: r.links,
+        id: r.id, title: r.title, source: r.source, why: r.why, week: r.week_goal, code: r.code, seq: r.last_number, total: '', base: 0, status: r.status, finished: r.finished_on ?? '', forced: false, notes: r.notes, links: r.links, sections: r.sections ?? [],
       })),
-      tickets: inOrder(rows.tickets).map((r) => ({ id: r.id, n: r.number, topic: r.topic_id, title: r.title, note: r.note, due: r.due_day ?? '', plan: r.plan, status: r.status, log: r.log })),
+      tickets: inOrder(rows.tickets).map((r) => ({ id: r.id, n: r.number, topic: r.topic_id, title: r.title, note: r.note, due: r.due_day ?? '', plan: r.plan, status: r.status, log: r.log,
+        type: r.kind ?? 'Learn', lesson: r.lesson_id ?? '', ask: r.question ?? '', who: r.ask_who ?? '', steps: r.steps ?? [], sprint: r.sprint_id ?? '' })),
+      sprints: inOrder(rows.sprints).map((r) => ({ id: r.id, name: r.name, goal: r.goal, from: r.from_day, to: r.to_day, topics: r.topic_ids, state: r.state })),
+      targets: inOrder(rows.target_dates).map((r) => ({ id: r.id, sub: r.topic_id, name: r.name, date: r.day, at: r.at, mods: r.sections })),
+      busy: inOrder(rows.busy_times).map((r) => ({ id: r.id, name: r.name, kind: r.kind, days: r.weekdays, at: r.at, len: r.minutes })),
       studied: inOrder(rows.study_sessions).map((r) => ({ id: r.id, topic: r.topic_id ?? '', ticket: r.ticket_id, date: r.day, min: r.minutes, lessons: 0, note: r.note })),
     },
     food: {

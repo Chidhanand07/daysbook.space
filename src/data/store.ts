@@ -4,14 +4,14 @@
 //   fail:   a lost connection retries by itself; a refused change is dropped and the user is told
 import { del, get as readKey, set as writeKey } from 'idb-keyval'
 import { backend } from './backend'
-import { DATED, Photos, diff, emptyRows, fromServer, toRows, toStores, type Row, type Rows } from './rows'
+import { DATED, Photos, diff, emptyRows, fromServer, toRows, toStores, withoutAdded, type Row, type Rows } from './rows'
 import { MAX_PHOTOS, split } from './split'
 import type { StoreName, Stores } from './types'
 
 export type Status = 'loading' | 'ready' | 'signed-out' | 'failed'
 export type Saving = 'saved' | 'saving' | 'offline' | 'refused'
 
-type Kept = { version: 1; stores: Stores; synced: Rows; rev: number; loadedOn: string; loadedAt: number; dirty: boolean }
+type Kept = { version: 1 | 2; stores: Stores; synced: Rows; rev: number; loadedOn: string; loadedAt: number; dirty: boolean }
 
 const WAIT = 800 // changes made within this time travel together
 const STALE = 5 * 60_000 // coming back after this long asks the server for news
@@ -35,6 +35,7 @@ class Store {
   private loadedOn = ''
   private loadedAt = 0
   private dirty = false
+  private older = false // the kept copy was made by a version of the app without sprints: send its changes, then load everything
   private changes = 0 // counts changes, to notice one made while a request was away
   private stale = false // another device changed older days
   private busy = false
@@ -68,10 +69,16 @@ class Store {
     this.reset(userId)
     this.tabs = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('daybook:' + userId)
     if (this.tabs) this.tabs.onmessage = () => void this.adoptFromTab()
-    const kept = await this.readKept()
-    if (userId !== this.userId) return
+    const kept = await this.readKept(), user = () => userId === this.userId
+    if (!user()) return
     if (kept) {
+      if (kept.version === 1 && !kept.dirty) return this.load() // nothing to save in it, and newer fields are missing
       this.useKept(kept)
+      if (this.older) {
+        await this.save() // loads everything once it is through
+        if (user() && this.dirty && this.status === 'loading') this.show('failed')
+        return
+      }
       this.show('ready')
       if (this.dirty) await this.save()
       if (justSignedIn || Date.now() - this.loadedAt > STALE) await this.load()
@@ -86,11 +93,14 @@ class Store {
     if (Date.now() - this.loadedAt > STALE) await this.load()
   }
 
+  /** After "Could not load your data" */
+  retry() { return this.dirty ? this.save() : this.load() }
+
   async load(everything = false): Promise<void> {
     if (this.busy) return
     this.busy = true
     const user = this.userId, before = this.changes, day = today()
-    const from = everything || this.stale || !this.loadedOn ? null : daysBefore(this.loadedOn, RECENT)
+    const from = everything || this.stale || this.older || !this.loadedOn ? null : daysBefore(this.loadedOn, RECENT)
     let again: boolean | null = null
     try {
       const { data, error, status } = await backend.rpc('app_load', { p_today: day, p_from: from })
@@ -107,7 +117,7 @@ class Store {
       if (before !== this.changes || this.dirty) { this.saveSoon(WAIT); return } // the newer local change wins; the next refresh catches up
       this.synced = rows
       this.stores = toStores(rows, this.photos)
-      this.rev = rev; this.stale = false; this.loadedOn = day; this.loadedAt = Date.now()
+      this.rev = rev; this.stale = false; this.older = false; this.loadedOn = day; this.loadedAt = Date.now()
       this.keepSoon()
       this.show('ready')
     } finally {
@@ -150,7 +160,7 @@ class Store {
     this.busy = true
     const user = this.userId, at = this.changes
     try {
-      const rows = toRows(this.stores, this.synced, this.photos, today())
+      const all = toRows(this.stores, this.synced, this.photos, today()), rows = this.older ? withoutAdded(all) : all
       const changes = diff(this.synced, rows, daysBefore(today(), RECENT))
       if (changes.count) {
         this.setSaving('saving')
@@ -170,7 +180,7 @@ class Store {
       this.setSaving('saved')
       await this.keep()
       this.tabs?.postMessage('saved')
-      if (this.stale && !this.dirty) window.setTimeout(() => void this.load(true), 0)
+      if ((this.stale || this.older) && !this.dirty) window.setTimeout(() => void this.load(true), 0)
       return !this.dirty
     } finally { this.busy = false }
   }
@@ -204,18 +214,19 @@ class Store {
   async keep() {
     clearTimeout(this.keepTimer)
     if (!this.userId || !this.loadedAt) return
-    const kept: Kept = { version: 1, stores: this.stores, synced: this.synced, rev: this.rev, loadedOn: this.loadedOn, loadedAt: this.loadedAt, dirty: this.dirty }
+    const kept: Kept = { version: this.older ? 1 : 2, stores: this.stores, synced: this.synced, rev: this.rev, loadedOn: this.loadedOn, loadedAt: this.loadedAt, dirty: this.dirty }
     try { await writeKey('daybook:' + this.userId, kept) } catch (e) { console.warn('This browser could not keep a copy', e) }
   }
 
   private async readKept() {
-    try { const k = await readKey<Kept>('daybook:' + this.userId); return k?.version === 1 ? k : null } catch { return null }
+    try { const k = await readKey<Kept>('daybook:' + this.userId); return k?.version === 1 || k?.version === 2 ? k : null } catch { return null }
   }
 
   private useKept(k: Kept) {
     for (const { id, data } of k.synced.photos.values()) this.photos.add(id, data)
     // a table added in a newer version of the app is missing from an older copy
     this.synced = { ...emptyRows(), ...k.synced }
+    this.older = k.version === 1
     this.stores = k.stores
     this.rev = k.rev; this.loadedOn = k.loadedOn; this.loadedAt = k.loadedAt; this.dirty = k.dirty
     this.dropOldTasks()
@@ -226,6 +237,7 @@ class Store {
     if (this.dirty || this.busy || this.status !== 'ready') { this.loadedAt = Math.min(this.loadedAt, 1); return }
     const at = this.changes, kept = await this.readKept()
     if (!kept || at !== this.changes || this.busy) return
+    if (kept.version === 1) return void this.load() // that tab still runs the older app
     this.useKept(kept)
     this.listeners.forEach((fn) => fn(null))
   }
@@ -264,7 +276,7 @@ class Store {
     this.photos = new Photos(newId)
     this.synced = emptyRows()
     this.stores = toStores(this.synced, this.photos)
-    this.rev = 0; this.loadedOn = ''; this.loadedAt = 0; this.dirty = false; this.stale = false; this.busy = false; this.retries = 0; this.changes++
+    this.rev = 0; this.loadedOn = ''; this.loadedAt = 0; this.dirty = false; this.stale = false; this.older = false; this.busy = false; this.retries = 0; this.changes++
     this.status = 'loading'; this.saving = 'saved'
   }
 

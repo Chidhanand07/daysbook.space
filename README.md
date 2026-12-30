@@ -34,7 +34,7 @@ Use `scripts/amplify.sh` instead of `aws amplifygen3` on this Mac. It sets up tw
 
 | Folder | Contents |
 |---|---|
-| `src/pages` | The nine pages |
+| `src/pages` | The pages. Learning draws topics, board and calendar from `src/pages/learning` |
 | `src/design` | Code and styles the pages share |
 | `src/data` | Loading, saving, the copy kept in the browser |
 | `src/app` | Sign-in, navigation, account, first-time setup |

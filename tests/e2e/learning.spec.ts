@@ -1,0 +1,78 @@
+import { expect, test, type Page } from '@playwright/test'
+import sample from '../fixtures/sample.json' with { type: 'json' }
+import { faults, fill, inside, join, saved, signIn } from './help'
+
+const view = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
+const learn = (page: Page) => inside(page, ({ store }) => store.get('learn'))
+
+test('lessons, a sprint and its tickets reach another device', async ({ page, browser }) => {
+  const bad = faults(page), first = saved(page), email = await join(page), popup = page.getByRole('dialog')
+  await first
+  await page.goto('/learning')
+  await page.getByRole('button', { name: 'Add a topic' }).first().click()
+  await popup.getByLabel('What are you learning?').fill('Spanish')
+  await popup.getByRole('button', { name: 'Save' }).click()
+  await page.getByLabel('New lesson', { exact: true }).fill('Greetings')
+  await page.getByLabel('What the new lesson is about').fill('Hello <b>and</b> goodbye')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Hello <b>and</b> goodbye')).toBeVisible()
+
+  await view(page, 'Board')
+  await page.getByRole('button', { name: 'Create a sprint' }).click()
+  await popup.getByLabel('Sprint name').fill('First steps')
+  await popup.getByLabel('Spanish', { exact: true }).check()
+  await popup.getByLabel(/^Greetings/).check()
+  await popup.getByRole('button', { name: 'Create sprint' }).click()
+  await page.getByRole('button', { name: 'Start sprint' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await view(page, 'Calendar')
+  await page.getByRole('button', { name: 'Fit into my free time' }).click()
+  await page.waitForTimeout(1200)
+  expect(await inside(page, ({ store }) => store.save())).toBe(true)
+
+  const other = await (await browser.newContext()).newPage()
+  await signIn(other, email)
+  await expect(other.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  expect(await learn(other)).toEqual(await learn(page))
+  expect((await learn(other)).tickets).toMatchObject([{ title: 'Greetings', status: 'doing', log: [{ to: 'todo' }, { to: 'doing' }] }])
+  await other.goto('/learning/board')
+  await other.getByRole('button', { name: 'Finish', exact: true }).click()
+  await other.getByRole('button', { name: 'Complete sprint' }).click()
+  await other.getByRole('dialog').getByRole('button', { name: 'Complete sprint' }).click()
+  await expect(other.getByText('This sprint is completed.').first()).toBeVisible()
+  await saved(other)
+  await inside(page, ({ store }) => store.load())
+  await view(page, 'Topics')
+  await expect(page.getByRole('button', { name: 'Learnt', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(bad).toEqual([])
+})
+
+test('time can be logged for an earlier day and taken away again', async ({ page }) => {
+  await join(page)
+  await fill(page, sample.stores)
+  await page.goto('/learning')
+  await expect(page.getByRole('button', { name: 'Log time' })).toBeVisible()
+  const popup = page.getByRole('dialog'), before = (await learn(page)).studied.length
+  await page.getByRole('button', { name: 'Log time' }).click()
+  await popup.getByLabel('How long').selectOption('Other amount')
+  await popup.getByLabel('Minutes').fill('37')
+  await popup.getByRole('button', { name: 'Log time' }).click()
+  await expect(page.getByText('Logged 37 min.')).toBeVisible()
+  expect((await learn(page)).studied.at(-1)).toMatchObject({ min: 37 })
+  await page.getByRole('button', { name: 'Log time' }).click()
+  await popup.getByRole('button', { name: 'Remove' }).first().click()
+  await expect.poll(async () => (await learn(page)).studied.length).toBe(before)
+})
+
+test('typing survives a change from another tab', async ({ page, context }) => {
+  await join(page)
+  await fill(page, sample.stores)
+  await page.goto('/learning')
+  await page.getByLabel('New lesson', { exact: true }).fill('Half written')
+  const two = await context.newPage()
+  await two.goto('/learning')
+  await two.getByLabel('New lesson', { exact: true }).fill('From the other tab')
+  await two.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Edit From the other tab' })).toBeVisible()
+  await expect(page.getByLabel('New lesson', { exact: true })).toHaveValue('Half written')
+})

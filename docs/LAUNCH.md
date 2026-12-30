@@ -1,6 +1,6 @@
 # Launch guide
 
-The app runs on this Mac. It is not on the internet yet. Steps marked **You** need your account, your money or your decision.
+The app is live at https://daysbook.space since 30 December 2026. This guide covers how it was put there and what is left before inviting customers. Steps marked **You** need your account, your money or your decision.
 
 ## 1. Put it on a test address
 

@@ -107,5 +107,5 @@ test('clearing everything empties the account and keeps the settings', async ({ 
   })
   expect(before.bw).toHaveLength(1)
   expect({ me: after.me, bw: after.bw, aims: after.aims }).toEqual(before)
-  expect(after.left).toMatchObject({ plans: 0, books: 0, tasks: 0, goals: 0, places: 0, learn: { topics: [], tickets: [], studied: [] }, health: { supps: [] }, food: { days: {}, saved: [] }, log: { pages: {}, water: {} } })
+  expect(after.left).toMatchObject({ plans: 0, books: 0, tasks: 0, goals: 0, places: 0, learn: { topics: [], tickets: [], studied: [], sprints: [], targets: [], busy: [], off: {} }, health: { supps: [] }, food: { days: {}, saved: [] }, log: { pages: {}, water: {} } })
 })

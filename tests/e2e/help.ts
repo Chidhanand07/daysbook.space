@@ -2,7 +2,7 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
 /** Only for the local test backend, which is thrown away */
 export const PASSWORD = 'local-test-only-1'
-export const PATHS = ['/', '/gym', '/books', '/learning', '/learning/topics', '/goals', '/food', '/health', '/profile']
+export const PATHS = ['/', '/gym', '/books', '/learning', '/learning/board', '/learning/calendar', '/goals', '/food', '/health', '/profile']
 let n = 0
 export const someone = () => `t${Date.now()}${process.pid}${n++}@example.com`
 

@@ -410,7 +410,7 @@ export default class Profile extends Shared {
       tasks: [],
       log: { pages: {}, water: {}, protein: {}, took: {} },
       bw: s.bw.slice(-1),
-      learn: { ...s.learn, topics: [], tickets: [], studied: [], timer: null },
+      learn: { ...s.learn, topics: [], tickets: [], studied: [], timer: null, sprints: [], targets: [], busy: [], off: {} },
       food: { ...s.food, days: {}, base: {}, saved: [] },
       health: { ...s.health, supps: [] },
       goals: [],

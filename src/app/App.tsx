@@ -14,8 +14,7 @@ const PAGES = [
   { path: '/', title: 'Overview', load: () => import('../pages/Overview') },
   { path: '/gym', title: 'Gym', load: () => import('../pages/Gym') },
   { path: '/books', title: 'Books', load: () => import('../pages/Books') },
-  { path: '/learning', title: 'Learning', load: () => import('../pages/Learning') },
-  { path: '/learning/topics', title: 'Topics', load: () => import('../pages/Topics') },
+  { path: '/learning', title: 'Learning', load: () => import('../pages/Learning'), also: ['/learning/board', '/learning/calendar'] },
   { path: '/goals', title: 'Goals', load: () => import('../pages/Goals') },
   { path: '/food', title: 'Food', load: () => import('../pages/Food') },
   { path: '/health', title: 'Health', load: () => import('../pages/Health') },
@@ -42,7 +41,7 @@ export function App() {
   if (pathname === '/goodbye') return <Outside><Goodbye /></Outside>
   if (pathname === '/reset-password') return <Outside><ResetPassword /></Outside>
   if (status === 'ready') return outside ? <Navigate to="/" replace /> : <Inside />
-  if (status === 'failed' || found === 'offline') return <Outside><Lost again={() => (found === 'offline' ? begin() : void store.load())} /></Outside>
+  if (status === 'failed' || found === 'offline') return <Outside><Lost again={() => (found === 'offline' ? begin() : void store.retry())} /></Outside>
   if (status === 'signed-out' || found === 'signed-out') {
     return (
       <Outside>
@@ -74,7 +73,7 @@ function Lost({ again }: { again: () => void }) {
 }
 
 function Inside() {
-  const { pathname } = useLocation(), page = PAGES.find((p) => p.path === pathname)
+  const { pathname } = useLocation(), page = PAGES.find((p) => p.path === pathname || p.also?.includes(pathname))
   const [day, setDay] = useState(iso(new Date()))
   const [fresh, setFresh] = useState(() => !store.get('main').bw.length)
 
@@ -90,6 +89,7 @@ function Inside() {
   useEffect(() => { const t = setTimeout(() => PAGES.forEach((p) => void p.load().catch(() => {})), 1500); return () => clearTimeout(t) }, [])
 
   if (fresh) return <Outside><Welcome /></Outside>
+  if (pathname === '/learning/topics') return <Navigate to="/learning" replace /> // its address before the rebuild
   if (!page) return <Navigate to="/" replace />
   return (
     <World>
