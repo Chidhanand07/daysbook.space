@@ -1,5 +1,5 @@
 {
-  "name": "daybook",
+  "name": "daysbook",
   "env": {
     "production": {},
     "preview": {}
@@ -11,7 +11,7 @@
   },
   "backend": {
     "auth": {
-      "appName": "Daybook",
+      "appName": "Daysbook",
       "emailAndPassword": {
         "enabled": true,
         "minPasswordLength": 8

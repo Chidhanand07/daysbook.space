@@ -29,7 +29,7 @@ export function Nav() {
   const link = (to: string) => (at(to) ? { className: 'navlink active', 'aria-current': 'page' as const } : { className: 'navlink' })
   return (
     <nav className="glass side" aria-label="Main">
-      <div className="brand"><i></i>Daybook</div>
+      <div className="brand"><i></i>Daysbook</div>
       {LINKS.map((l) => <Go key={l.to} href={l.to} {...link(l.to)}>{l.icon}{l.name}</Go>)}
       <div className="navsep"></div>
       <Go href="/profile" {...link('/profile')}>

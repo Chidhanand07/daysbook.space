@@ -1,4 +1,4 @@
-# Daybook 2027
+# Daysbook 2027
 
 A personal dashboard for gym, books, learning, goals, food and health. React and TypeScript, with AWS Amplify for sign-in, the database and hosting.
 

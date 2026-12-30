@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { TABLES } from '../../src/data/rows'
 import sample from '../fixtures/sample.json' with { type: 'json' }
-import { fill, inside, PASSWORD, join, mailed, signIn } from './help'
+import { fill, inside, PASSWORD, join, mailed, saved, signIn } from './help'
 
 test('nobody can read or change another person\'s data', async ({ page, browser }) => {
   await join(page)
@@ -84,4 +84,18 @@ for (const mode of ['cookie', 'token']) test(`deleting the account takes a passw
   await signIn(other, email)
   await expect(other.getByRole('heading', { name: 'Before you start' })).toBeVisible()
   expect(await inside(other, ({ store }) => { const m = store.get('main'); return { log: m.log.water, plans: m.plans.length, books: m.books.length } })).toEqual({ log: {}, plans: 0, books: 0 })
+})
+
+test('the session has ended by the time the sign-in page shows, even on a slow connection', async ({ page }) => {
+  const first = saved(page)
+  await join(page)
+  await first
+  await page.route('**/auth/sign-out', async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue() })
+  await page.goto('/profile')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await page.waitForTimeout(500)
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
 })

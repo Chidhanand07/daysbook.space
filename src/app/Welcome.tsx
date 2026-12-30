@@ -17,7 +17,7 @@ export function Welcome() {
   return (
     <main className="gate">
       <section className="glass card">
-        <div className="brand"><i></i>Daybook</div>
+        <div className="brand"><i></i>Daysbook</div>
         <h1 className="h2">Before you start</h1>
         <p className="muted">Used to work out the calories you burn and your progress. You can change it later.</p>
         <form onSubmit={submit}>
@@ -30,7 +30,7 @@ export function Welcome() {
             <label><span className="lab">Height (cm)</span><input className="in" inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} /></label>
           </div>
           <div role="alert" className="fault">{error}</div>
-          <button className="btn btn-main">Open Daybook</button>
+          <button className="btn btn-main">Open Daysbook</button>
         </form>
       </section>
     </main>

@@ -3,6 +3,7 @@ import { store } from '../data/store'
 import { go } from './Go'
 
 /** Who used this browser last. With it the app can open at once, even without a connection */
+// the stored names keep the app's first spelling, so nobody is signed out or loses unsaved changes
 const LAST = 'daybook.user'
 export type User = { id: string; email: string; name: string }
 
@@ -31,9 +32,11 @@ export function enter(u: { id: string; email?: string | null; name?: string | nu
 }
 
 export async function signOut() {
+  // the server first: once the sign-in page shows, closing the tab must not leave the session open
+  await store.save()
+  await backend.auth.signOut().catch(() => {})
   await store.close()
   remember(null)
-  await backend.auth.signOut().catch(() => {})
 }
 
 /** Checks the password once more, then removes everything the user stored, in one step */

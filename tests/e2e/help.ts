@@ -14,7 +14,7 @@ export async function join(page: Page, email = someone()) {
   await page.getByRole('button', { name: 'Create account' }).click()
   await page.getByLabel('Weight (kg)').fill('80')
   await page.getByLabel('Height (cm)').fill('180')
-  await page.getByRole('button', { name: 'Open Daybook' }).click()
+  await page.getByRole('button', { name: 'Open Daysbook' }).click()
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
   return email
 }

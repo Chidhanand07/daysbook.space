@@ -85,7 +85,7 @@ function Inside() {
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', check) }
   }, [])
   useEffect(() => store.subscribe(() => setFresh(!store.get('main').bw.length)), [])
-  useEffect(() => { window.scrollTo(0, 0); document.title = (page ? page.title + ' | ' : '') + 'Daybook' }, [page])
+  useEffect(() => { window.scrollTo(0, 0); document.title = (page ? page.title + ' | ' : '') + 'Daysbook' }, [page])
   // The other pages are fetched while the first one is being read, so moving to them is instant
   useEffect(() => { const t = setTimeout(() => PAGES.forEach((p) => void p.load().catch(() => {})), 1500); return () => clearTimeout(t) }, [])
 

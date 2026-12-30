@@ -1,4 +1,4 @@
-# Daybook 2027: how it works
+# Daysbook 2027: how it works
 
 30 December 2026. For up to 1,000 customers. Payments are left out for now. The app is built and runs on this Mac. To put it online, see [LAUNCH.md](LAUNCH.md).
 

@@ -8,7 +8,7 @@ function Sheet({ title, sub, children }: { title: string; sub: string; children:
   return (
     <main className="gate">
       <section className="glass card">
-        <div className="brand"><i></i>Daybook</div>
+        <div className="brand"><i></i>Daysbook</div>
         <h1 className="h2">{title}</h1>
         <p className="muted">{sub}</p>
         {children}
@@ -75,7 +75,7 @@ export function SignUp() {
 }
 
 export const Goodbye = () => (
-  <Sheet title="Your data is deleted" sub="Everything you stored has been erased. Your email address and sign-in are removed within about a week. If you sign in before then, you start again with an empty Daybook.">
+  <Sheet title="Your data is deleted" sub="Everything you stored has been erased. Your email address and sign-in are removed within about a week. If you sign in before then, you start again with an empty Daysbook.">
     <div className="ways"><Go className="link" href="/sign-in">Back to sign in</Go></div>
   </Sheet>
 )

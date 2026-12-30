@@ -9,7 +9,7 @@ function download() {
   const all = Object.fromEntries(STORES.map((n) => [n, store.get(n)]))
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }))
-  a.download = `daybook-${iso(new Date())}.json`
+  a.download = `daysbook-${iso(new Date())}.json`
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
 }
