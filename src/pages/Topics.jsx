@@ -60,6 +60,8 @@ export default class Topics extends LearnBase {
     const lt = s.topics.find((t) => t.id === f.topic),
       pickable = s.tickets.filter((k) => k.topic === f.topic && (k.status === 'doing' || k.id === f.ticket)),
       doneMonth = s.tickets.filter((k) => k.status === 'done' && iso(new Date(this.lastMove(k, 'done'))).slice(0, 7) === s.today.slice(0, 7)).length
+    // hours typed under Custom. A saved topic with an unusual amount opens with it filled in
+    const ownHours = tf.own ?? (['', '60', '120', '180', '300'].includes(tf.week || '') ? null : String(+(tf.week / 60).toFixed(2)))
     return {
       ...this.calVals(),
       ...this.topicVals(sel),
@@ -97,7 +99,12 @@ export default class Topics extends LearnBase {
         ['2 h', '120'],
         ['3 h', '180'],
         ['5 h', '300'],
-      ].map(([n, k]) => chip(n, (tf.week || '') === k, () => this.setState({ tf: { ...tf, week: k } }))),
+      ]
+        .map(([n, k]) => chip(n, ownHours === null && (tf.week || '') === k, () => this.setState({ tErr: '', tf: { ...tf, week: k, own: null } })))
+        .concat([chip('Custom', ownHours !== null, () => this.setState({ tErr: '', tf: { ...tf, own: ownHours ?? '' } }))]),
+      tOwnOpen: ownHours !== null,
+      tOwn: ownHours ?? '',
+      onTOwn: setT('own'),
       onTKey: (e) => {
         if (e.key === 'Enter') this.saveTopic()
       },
@@ -348,6 +355,22 @@ export default class Topics extends LearnBase {
                           </button>
                         ))}
                       </div>
+                      {v.tOwnOpen ? (
+                        <label className="town">
+                          <input
+                            className="in"
+                            type="text"
+                            inputMode="decimal"
+                            placeholder="e.g. 4.5"
+                            aria-label="Hours each week"
+                            autoFocus
+                            value={v.tOwn}
+                            onChange={v.onTOwn}
+                            onKeyDown={v.onTKey}
+                          />
+                          <span>{'hours a week'}</span>
+                        </label>
+                      ) : null}
                     </div>
                   </div>
                 </div>

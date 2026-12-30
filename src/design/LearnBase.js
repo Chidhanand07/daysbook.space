@@ -398,7 +398,13 @@ export class LearnBase extends Shared {
     const typed = !f.id && (f.link || '').trim(),
       link = typed ? this.cleanLink(typed) : null
     if (typed && !link) return fail('That does not look like a link.')
-    const more = { title, source: f.source.trim(), why: (f.why || '').trim(), week: f.week || '' }
+    let week = f.week || ''
+    if (f.own != null) {
+      const minutes = Math.round(Number(String(f.own).trim().replace(',', '.')) * 60)
+      if (!(minutes >= 1 && minutes <= 168 * 60)) return fail('Enter the hours each week, from a few minutes (0.1) up to 168.')
+      week = String(minutes)
+    }
+    const more = { title, source: f.source.trim(), why: (f.why || '').trim(), week }
     const t = f.id
       ? { ...s.topics.find((q) => q.id === f.id), ...more }
       : {

@@ -632,508 +632,508 @@ export default class Learning extends LearnBase {
               </>
             ) : null}
           </div>
-          {v.kOpen ? (
-            <>
-              <div className="shade" onMouseDown={v.kShade}>
-                <section className="dlg" role="dialog" aria-modal="true" aria-label={v.kHead}>
-                  <div className="head">
-                    <h2 className="h2">{v.kHead}</h2>
-                    <span className="muted" style={{ fontSize: 'var(--t2)' }}>
-                      {v.kTopic}
-                    </span>
-                    <button className="icon end" aria-label="Close" onClick={v.kClose}>
-                      {'✕'}
-                    </button>
-                  </div>
-                  <div className="dcols2">
-                    <div>
-                      {v.kNew ? (
+        </div>
+        {v.kOpen ? (
+          <>
+            <div className="shade" onMouseDown={v.kShade}>
+              <section className="dlg" role="dialog" aria-modal="true" aria-label={v.kHead}>
+                <div className="head">
+                  <h2 className="h2">{v.kHead}</h2>
+                  <span className="muted" style={{ fontSize: 'var(--t2)' }}>
+                    {v.kTopic}
+                  </span>
+                  <button className="icon end" aria-label="Close" onClick={v.kClose}>
+                    {'✕'}
+                  </button>
+                </div>
+                <div className="dcols2">
+                  <div>
+                    {v.kNew ? (
+                      <>
+                        <label>
+                          <span className="lab">{'Topic'}</span>
+                          <select className="in" value={v.kTopicId} onChange={v.onKTopic}>
+                            {v.kTopics.map((o, i) => (
+                              <option key={i} value={o.id}>
+                                {o.title}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </>
+                    ) : null}
+                    <label>
+                      <span className="lab">{'Title'}</span>
+                      <input
+                        id="ktitle"
+                        className="in"
+                        type="text"
+                        placeholder="What will you learn?"
+                        value={v.kTitle}
+                        onChange={v.onKTitle}
+                        onKeyDown={v.onKKey}
+                      />
+                    </label>{' '}
+                    <label>
+                      <span className="lab">{'Notes'}</span>
+                      <textarea
+                        className="in"
+                        placeholder="What to cover, what to remember, how you will know you have learned it"
+                        value={v.kNote}
+                        onChange={v.onKNote}
+                      ></textarea>
+                    </label>
+                    <div className="kplan">
+                      <span className="lab">{'Plan it for'}</span>
+                      <div className="ksteps">
+                        {v.kWhen.map((m, i) => (
+                          <button key={i} className={m.cls} aria-pressed={m.on} onClick={m.pick}>
+                            {m.name}
+                          </button>
+                        ))}
+                      </div>
+                      {v.kPlanned ? (
                         <>
-                          <label>
-                            <span className="lab">{'Topic'}</span>
-                            <select className="in" value={v.kTopicId} onChange={v.onKTopic}>
-                              {v.kTopics.map((o, i) => (
-                                <option key={i} value={o.id}>
-                                  {o.title}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
+                          <div className="kprow">
+                            <div className="dfield">
+                              <span className="lab">{v.planLabel}</span>
+                              <button
+                                className="in dbtn"
+                                aria-haspopup="dialog"
+                                aria-expanded={v.planOpen}
+                                aria-label="Choose the date"
+                                onClick={v.togglePlan}
+                              >
+                                <span>{v.planDate}</span>
+                                <svg
+                                  width="16"
+                                  height="16"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  aria-hidden="true"
+                                >
+                                  <rect x="4" y="5.5" width="16" height="14.5" rx="3" />
+                                  <path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
+                                </svg>
+                              </button>
+                              {v.planOpen ? (
+                                <>
+                                  <div className="pop" role="dialog" aria-label="Choose a date" onKeyDown={v.calKey}>
+                                    <div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
+                                      <b style={{ fontSize: 'var(--t2)', fontWeight: '600', paddingLeft: '8px' }}>{v.calMonth}</b>
+                                      <button className="icon end" aria-label="Previous month" onClick={v.calPrev}>
+                                        <svg
+                                          width="16"
+                                          height="16"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="2.2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          aria-hidden="true"
+                                        >
+                                          <path d="M15 5l-7 7 7 7" />
+                                        </svg>
+                                      </button>
+                                      <button className="icon" aria-label="Next month" onClick={v.calNext}>
+                                        <svg
+                                          width="16"
+                                          height="16"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="2.2"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          aria-hidden="true"
+                                        >
+                                          <path d="M9 5l7 7-7 7" />
+                                        </svg>
+                                      </button>
+                                    </div>
+                                    <div className="pgrid" style={{ marginBottom: '4px' }}>
+                                      {v.weekdays.map((w, i) => (
+                                        <span key={i} style={{ textAlign: 'center', fontSize: 'var(--t1)', color: 'var(--x554c5b)' }}>
+                                          {w.l}
+                                        </span>
+                                      ))}
+                                    </div>
+                                    <div className="pgrid">
+                                      {v.calDays.map((c, i) => (
+                                        <button key={i} className={c.cls} disabled={c.off} aria-label={c.aria} aria-pressed={c.on} onClick={c.pick}>
+                                          {c.n}
+                                        </button>
+                                      ))}
+                                    </div>
+                                    <div
+                                      style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '10px',
+                                        marginTop: '8px',
+                                        padding: '8px 0 0 8px',
+                                        borderTop: '1px solid var(--o9_3)',
+                                      }}
+                                    >
+                                      <span className="muted">{v.calNote}</span>
+                                      <button className="link end" onClick={v.calToday}>
+                                        {'Today'}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </>
+                              ) : null}
+                            </div>
+                            {v.kTimed ? (
+                              <>
+                                <label>
+                                  <span className="lab">{'Start'}</span>
+                                  <input className="in" type="time" step="900" value={v.kAt} onChange={v.onKAt} />
+                                </label>
+                              </>
+                            ) : null}
+                          </div>
                         </>
                       ) : null}
-                      <label>
-                        <span className="lab">{'Title'}</span>
-                        <input
-                          id="ktitle"
-                          className="in"
-                          type="text"
-                          placeholder="What will you learn?"
-                          value={v.kTitle}
-                          onChange={v.onKTitle}
-                          onKeyDown={v.onKKey}
-                        />
-                      </label>{' '}
-                      <label>
-                        <span className="lab">{'Notes'}</span>
-                        <textarea
-                          className="in"
-                          placeholder="What to cover, what to remember, how you will know you have learned it"
-                          value={v.kNote}
-                          onChange={v.onKNote}
-                        ></textarea>
-                      </label>
-                      <div className="kplan">
-                        <span className="lab">{'Plan it for'}</span>
-                        <div className="ksteps">
-                          {v.kWhen.map((m, i) => (
-                            <button key={i} className={m.cls} aria-pressed={m.on} onClick={m.pick}>
-                              {m.name}
-                            </button>
+                      {v.kTimed ? (
+                        <>
+                          <div className="ksteps lens">
+                            {v.kLens.map((m, i) => (
+                              <button key={i} className={m.cls} aria-pressed={m.on} onClick={m.pick}>
+                                {m.name}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      ) : null}
+                    </div>
+                    {v.kIs ? (
+                      <>
+                        <div>
+                          <span className="lab">{'History'}</span>
+                          {v.kHist.map((x, i) => (
+                            <div key={i} className="hrow">
+                              <i className={x.cls}></i>
+                              <span>
+                                <span>{x.what}</span> <em>{x.stay}</em>
+                              </span>
+                              <time>{x.at}</time>
+                            </div>
                           ))}
                         </div>
-                        {v.kPlanned ? (
+                      </>
+                    ) : null}
+                  </div>
+                  <div>
+                    <div>
+                      <span className="lab">{'Status'}</span>
+                      <div className="ksteps">
+                        {v.kSteps.map((m, i) => (
+                          <button key={i} className={m.cls} aria-pressed={m.on} onClick={m.pick}>
+                            {m.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="dfield">
+                        <span className="lab">{'Due date'}</span>
+                        <button className="in dbtn" aria-haspopup="dialog" aria-expanded={v.dueOpen} aria-label={v.dateAria} onClick={v.toggleDue}>
+                          <span>{v.dateText}</span>
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            aria-hidden="true"
+                          >
+                            <rect x="4" y="5.5" width="16" height="14.5" rx="3" />
+                            <path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
+                          </svg>
+                        </button>
+                        {v.dueOpen ? (
                           <>
-                            <div className="kprow">
-                              <div className="dfield">
-                                <span className="lab">{v.planLabel}</span>
-                                <button
-                                  className="in dbtn"
-                                  aria-haspopup="dialog"
-                                  aria-expanded={v.planOpen}
-                                  aria-label="Choose the date"
-                                  onClick={v.togglePlan}
-                                >
-                                  <span>{v.planDate}</span>
+                            <div className="pop" role="dialog" aria-label="Choose a date" onKeyDown={v.calKey}>
+                              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
+                                <b style={{ fontSize: 'var(--t2)', fontWeight: '600', paddingLeft: '8px' }}>{v.calMonth}</b>
+                                <button className="icon end" aria-label="Previous month" onClick={v.calPrev}>
                                   <svg
                                     width="16"
                                     height="16"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
-                                    strokeWidth="2"
+                                    strokeWidth="2.2"
                                     strokeLinecap="round"
+                                    strokeLinejoin="round"
                                     aria-hidden="true"
                                   >
-                                    <rect x="4" y="5.5" width="16" height="14.5" rx="3" />
-                                    <path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
+                                    <path d="M15 5l-7 7 7 7" />
                                   </svg>
                                 </button>
-                                {v.planOpen ? (
-                                  <>
-                                    <div className="pop" role="dialog" aria-label="Choose a date" onKeyDown={v.calKey}>
-                                      <div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
-                                        <b style={{ fontSize: 'var(--t2)', fontWeight: '600', paddingLeft: '8px' }}>{v.calMonth}</b>
-                                        <button className="icon end" aria-label="Previous month" onClick={v.calPrev}>
-                                          <svg
-                                            width="16"
-                                            height="16"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2.2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            aria-hidden="true"
-                                          >
-                                            <path d="M15 5l-7 7 7 7" />
-                                          </svg>
-                                        </button>
-                                        <button className="icon" aria-label="Next month" onClick={v.calNext}>
-                                          <svg
-                                            width="16"
-                                            height="16"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2.2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            aria-hidden="true"
-                                          >
-                                            <path d="M9 5l7 7-7 7" />
-                                          </svg>
-                                        </button>
-                                      </div>
-                                      <div className="pgrid" style={{ marginBottom: '4px' }}>
-                                        {v.weekdays.map((w, i) => (
-                                          <span key={i} style={{ textAlign: 'center', fontSize: 'var(--t1)', color: 'var(--x554c5b)' }}>
-                                            {w.l}
-                                          </span>
-                                        ))}
-                                      </div>
-                                      <div className="pgrid">
-                                        {v.calDays.map((c, i) => (
-                                          <button key={i} className={c.cls} disabled={c.off} aria-label={c.aria} aria-pressed={c.on} onClick={c.pick}>
-                                            {c.n}
-                                          </button>
-                                        ))}
-                                      </div>
-                                      <div
-                                        style={{
-                                          display: 'flex',
-                                          alignItems: 'center',
-                                          gap: '10px',
-                                          marginTop: '8px',
-                                          padding: '8px 0 0 8px',
-                                          borderTop: '1px solid var(--o9_3)',
-                                        }}
-                                      >
-                                        <span className="muted">{v.calNote}</span>
-                                        <button className="link end" onClick={v.calToday}>
-                                          {'Today'}
-                                        </button>
-                                      </div>
-                                    </div>
-                                  </>
-                                ) : null}
-                              </div>
-                              {v.kTimed ? (
-                                <>
-                                  <label>
-                                    <span className="lab">{'Start'}</span>
-                                    <input className="in" type="time" step="900" value={v.kAt} onChange={v.onKAt} />
-                                  </label>
-                                </>
-                              ) : null}
-                            </div>
-                          </>
-                        ) : null}
-                        {v.kTimed ? (
-                          <>
-                            <div className="ksteps lens">
-                              {v.kLens.map((m, i) => (
-                                <button key={i} className={m.cls} aria-pressed={m.on} onClick={m.pick}>
-                                  {m.name}
+                                <button className="icon" aria-label="Next month" onClick={v.calNext}>
+                                  <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                  >
+                                    <path d="M9 5l7 7-7 7" />
+                                  </svg>
                                 </button>
-                              ))}
+                              </div>
+                              <div className="pgrid" style={{ marginBottom: '4px' }}>
+                                {v.weekdays.map((w, i) => (
+                                  <span key={i} style={{ textAlign: 'center', fontSize: 'var(--t1)', color: 'var(--x554c5b)' }}>
+                                    {w.l}
+                                  </span>
+                                ))}
+                              </div>
+                              <div className="pgrid">
+                                {v.calDays.map((c, i) => (
+                                  <button key={i} className={c.cls} disabled={c.off} aria-label={c.aria} aria-pressed={c.on} onClick={c.pick}>
+                                    {c.n}
+                                  </button>
+                                ))}
+                              </div>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '10px',
+                                  marginTop: '8px',
+                                  padding: '8px 0 0 8px',
+                                  borderTop: '1px solid var(--o9_3)',
+                                }}
+                              >
+                                <span className="muted">{v.calNote}</span>
+                                <button className="link end" onClick={v.calToday}>
+                                  {'Today'}
+                                </button>
+                              </div>
                             </div>
                           </>
                         ) : null}
                       </div>
-                      {v.kIs ? (
+                      {v.hasDue ? (
                         <>
-                          <div>
-                            <span className="lab">{'History'}</span>
-                            {v.kHist.map((x, i) => (
-                              <div key={i} className="hrow">
-                                <i className={x.cls}></i>
-                                <span>
-                                  <span>{x.what}</span> <em>{x.stay}</em>
-                                </span>
-                                <time>{x.at}</time>
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      ) : null}
-                    </div>
-                    <div>
-                      <div>
-                        <span className="lab">{'Status'}</span>
-                        <div className="ksteps">
-                          {v.kSteps.map((m, i) => (
-                            <button key={i} className={m.cls} aria-pressed={m.on} onClick={m.pick}>
-                              {m.name}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="dfield">
-                          <span className="lab">{'Due date'}</span>
-                          <button className="in dbtn" aria-haspopup="dialog" aria-expanded={v.dueOpen} aria-label={v.dateAria} onClick={v.toggleDue}>
-                            <span>{v.dateText}</span>
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              aria-hidden="true"
-                            >
-                              <rect x="4" y="5.5" width="16" height="14.5" rx="3" />
-                              <path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
-                            </svg>
+                          <button className="link" onClick={v.clearDue}>
+                            {'Remove due date'}
                           </button>
-                          {v.dueOpen ? (
-                            <>
-                              <div className="pop" role="dialog" aria-label="Choose a date" onKeyDown={v.calKey}>
-                                <div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
-                                  <b style={{ fontSize: 'var(--t2)', fontWeight: '600', paddingLeft: '8px' }}>{v.calMonth}</b>
-                                  <button className="icon end" aria-label="Previous month" onClick={v.calPrev}>
-                                    <svg
-                                      width="16"
-                                      height="16"
-                                      viewBox="0 0 24 24"
-                                      fill="none"
-                                      stroke="currentColor"
-                                      strokeWidth="2.2"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      aria-hidden="true"
-                                    >
-                                      <path d="M15 5l-7 7 7 7" />
-                                    </svg>
-                                  </button>
-                                  <button className="icon" aria-label="Next month" onClick={v.calNext}>
-                                    <svg
-                                      width="16"
-                                      height="16"
-                                      viewBox="0 0 24 24"
-                                      fill="none"
-                                      stroke="currentColor"
-                                      strokeWidth="2.2"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      aria-hidden="true"
-                                    >
-                                      <path d="M9 5l7 7-7 7" />
-                                    </svg>
-                                  </button>
-                                </div>
-                                <div className="pgrid" style={{ marginBottom: '4px' }}>
-                                  {v.weekdays.map((w, i) => (
-                                    <span key={i} style={{ textAlign: 'center', fontSize: 'var(--t1)', color: 'var(--x554c5b)' }}>
-                                      {w.l}
-                                    </span>
-                                  ))}
-                                </div>
-                                <div className="pgrid">
-                                  {v.calDays.map((c, i) => (
-                                    <button key={i} className={c.cls} disabled={c.off} aria-label={c.aria} aria-pressed={c.on} onClick={c.pick}>
-                                      {c.n}
-                                    </button>
-                                  ))}
-                                </div>
-                                <div
-                                  style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '10px',
-                                    marginTop: '8px',
-                                    padding: '8px 0 0 8px',
-                                    borderTop: '1px solid var(--o9_3)',
-                                  }}
-                                >
-                                  <span className="muted">{v.calNote}</span>
-                                  <button className="link end" onClick={v.calToday}>
-                                    {'Today'}
-                                  </button>
-                                </div>
-                              </div>
-                            </>
-                          ) : null}
-                        </div>
-                        {v.hasDue ? (
-                          <>
-                            <button className="link" onClick={v.clearDue}>
-                              {'Remove due date'}
-                            </button>
-                          </>
-                        ) : null}
-                      </div>
-                      {v.kIs ? (
-                        <>
-                          <div className="kfacts">
-                            <div>
-                              <span className="lab">{'Time in progress'}</span>
-                              <b>{v.kBusy}</b>
-                            </div>
-                            <div>
-                              <span className="lab">{'Time studied'}</span>
-                              <b>{v.kMins}</b>
-                            </div>
-                            <div className="kadd">
-                              <button className="chip" onClick={v.k15}>
-                                {'+15 min'}
-                              </button>
-                              <button className="chip" onClick={v.k30}>
-                                {'+30 min'}
-                              </button>
-                              <button className="link" onClick={v.kLog}>
-                                {'Log other'}
-                              </button>
-                            </div>
-                          </div>
                         </>
                       ) : null}
                     </div>
-                  </div>
-                  <div className="tfoot">
                     {v.kIs ? (
                       <>
-                        <button className="link danger" onClick={v.kDelete}>
-                          {v.kDelLabel}
-                        </button>
+                        <div className="kfacts">
+                          <div>
+                            <span className="lab">{'Time in progress'}</span>
+                            <b>{v.kBusy}</b>
+                          </div>
+                          <div>
+                            <span className="lab">{'Time studied'}</span>
+                            <b>{v.kMins}</b>
+                          </div>
+                          <div className="kadd">
+                            <button className="chip" onClick={v.k15}>
+                              {'+15 min'}
+                            </button>
+                            <button className="chip" onClick={v.k30}>
+                              {'+30 min'}
+                            </button>
+                            <button className="link" onClick={v.kLog}>
+                              {'Log other'}
+                            </button>
+                          </div>
+                        </div>
                       </>
                     ) : null}
-                    <span role="status" className="derr">
-                      {v.kErr}
-                    </span>
-                    <button className="btn end" onClick={v.kClose}>
-                      {'Cancel'}
-                    </button>
-                    <button className="btn btn-main" onClick={v.kSave}>
-                      {v.kSaveLabel}
-                    </button>
                   </div>
-                </section>
-              </div>
-            </>
-          ) : null}
-          {v.lOpen ? (
-            <>
-              <div className="shade" onMouseDown={v.lShade}>
-                <section className="dlg small" role="dialog" aria-modal="true" aria-label={v.logTitle}>
-                  <div className="head">
-                    <h2 className="h2">{v.logTitle}</h2>
-                    <span className="muted" style={{ fontSize: 'var(--t2)' }}>
-                      {v.lTopic}
-                    </span>
-                  </div>
-                  <div className="ltwo">
-                    <label>
-                      <span className="lab">{'Minutes'}</span>
-                      <input className="in" type="text" inputMode="numeric" value={v.lMin} onChange={v.onLMin} onKeyDown={v.onLKey} />
-                    </label>
-                    <div className="dfield">
-                      <span className="lab">{'Date'}</span>
-                      <button className="in dbtn" aria-haspopup="dialog" aria-expanded={v.calOpen} aria-label={v.dateAria} onClick={v.toggleCal}>
-                        <span>{v.dateText}</span>
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          aria-hidden="true"
-                        >
-                          <rect x="4" y="5.5" width="16" height="14.5" rx="3" />
-                          <path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
-                        </svg>
-                      </button>
-                      {v.calOpen ? (
-                        <>
-                          <div className="pop" role="dialog" aria-label="Choose a date" onKeyDown={v.calKey}>
-                            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
-                              <b style={{ fontSize: 'var(--t2)', fontWeight: '600', paddingLeft: '8px' }}>{v.calMonth}</b>
-                              <button className="icon end" aria-label="Previous month" onClick={v.calPrev}>
-                                <svg
-                                  width="16"
-                                  height="16"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  aria-hidden="true"
-                                >
-                                  <path d="M15 5l-7 7 7 7" />
-                                </svg>
-                              </button>
-                              <button className="icon" aria-label="Next month" onClick={v.calNext}>
-                                <svg
-                                  width="16"
-                                  height="16"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  aria-hidden="true"
-                                >
-                                  <path d="M9 5l7 7-7 7" />
-                                </svg>
-                              </button>
-                            </div>
-                            <div className="pgrid" style={{ marginBottom: '4px' }}>
-                              {v.weekdays.map((w, i) => (
-                                <span key={i} style={{ textAlign: 'center', fontSize: 'var(--t1)', color: 'var(--x554c5b)' }}>
-                                  {w.l}
-                                </span>
-                              ))}
-                            </div>
-                            <div className="pgrid">
-                              {v.calDays.map((c, i) => (
-                                <button key={i} className={c.cls} disabled={c.off} aria-label={c.aria} aria-pressed={c.on} onClick={c.pick}>
-                                  {c.n}
-                                </button>
-                              ))}
-                            </div>
-                            <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '10px',
-                                marginTop: '8px',
-                                padding: '8px 0 0 8px',
-                                borderTop: '1px solid var(--o9_3)',
-                              }}
-                            >
-                              <span className="muted">{v.calNote}</span>
-                              <button className="link end" onClick={v.calToday}>
-                                {'Today'}
-                              </button>
-                            </div>
-                          </div>
-                        </>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div className="ksteps">
-                    {v.lMins.map((m, i) => (
-                      <button key={i} className={m.cls} onClick={m.pick}>
-                        {m.name}
-                      </button>
-                    ))}
-                  </div>
-                  {v.lHasK ? (
+                </div>
+                <div className="tfoot">
+                  {v.kIs ? (
                     <>
-                      <div>
-                        <span className="lab">{'Which ticket?'}</span>
-                        <div className="ksteps">
-                          {v.lTickets.map((m, i) => (
-                            <button key={i} className={m.cls} aria-pressed={m.on} onClick={m.pick}>
-                              {m.name}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                      <button className="link danger" onClick={v.kDelete}>
+                        {v.kDelLabel}
+                      </button>
                     </>
                   ) : null}
+                  <span role="status" className="derr">
+                    {v.kErr}
+                  </span>
+                  <button className="btn end" onClick={v.kClose}>
+                    {'Cancel'}
+                  </button>
+                  <button className="btn btn-main" onClick={v.kSave}>
+                    {v.kSaveLabel}
+                  </button>
+                </div>
+              </section>
+            </div>
+          </>
+        ) : null}
+        {v.lOpen ? (
+          <>
+            <div className="shade" onMouseDown={v.lShade}>
+              <section className="dlg small" role="dialog" aria-modal="true" aria-label={v.logTitle}>
+                <div className="head">
+                  <h2 className="h2">{v.logTitle}</h2>
+                  <span className="muted" style={{ fontSize: 'var(--t2)' }}>
+                    {v.lTopic}
+                  </span>
+                </div>
+                <div className="ltwo">
                   <label>
-                    <span className="lab">{'What did you learn?'}</span>
-                    <textarea className="in" placeholder="One thing worth remembering" value={v.lNote} onChange={v.onLNote}></textarea>
+                    <span className="lab">{'Minutes'}</span>
+                    <input className="in" type="text" inputMode="numeric" value={v.lMin} onChange={v.onLMin} onKeyDown={v.onLKey} />
                   </label>
-                  <div className="tfoot">
-                    {v.lEditing ? (
+                  <div className="dfield">
+                    <span className="lab">{'Date'}</span>
+                    <button className="in dbtn" aria-haspopup="dialog" aria-expanded={v.calOpen} aria-label={v.dateAria} onClick={v.toggleCal}>
+                      <span>{v.dateText}</span>
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="4" y="5.5" width="16" height="14.5" rx="3" />
+                        <path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
+                      </svg>
+                    </button>
+                    {v.calOpen ? (
                       <>
-                        <button className="link danger" onClick={v.deleteLog}>
-                          {'Delete session'}
-                        </button>
+                        <div className="pop" role="dialog" aria-label="Choose a date" onKeyDown={v.calKey}>
+                          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
+                            <b style={{ fontSize: 'var(--t2)', fontWeight: '600', paddingLeft: '8px' }}>{v.calMonth}</b>
+                            <button className="icon end" aria-label="Previous month" onClick={v.calPrev}>
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M15 5l-7 7 7 7" />
+                              </svg>
+                            </button>
+                            <button className="icon" aria-label="Next month" onClick={v.calNext}>
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M9 5l7 7-7 7" />
+                              </svg>
+                            </button>
+                          </div>
+                          <div className="pgrid" style={{ marginBottom: '4px' }}>
+                            {v.weekdays.map((w, i) => (
+                              <span key={i} style={{ textAlign: 'center', fontSize: 'var(--t1)', color: 'var(--x554c5b)' }}>
+                                {w.l}
+                              </span>
+                            ))}
+                          </div>
+                          <div className="pgrid">
+                            {v.calDays.map((c, i) => (
+                              <button key={i} className={c.cls} disabled={c.off} aria-label={c.aria} aria-pressed={c.on} onClick={c.pick}>
+                                {c.n}
+                              </button>
+                            ))}
+                          </div>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '10px',
+                              marginTop: '8px',
+                              padding: '8px 0 0 8px',
+                              borderTop: '1px solid var(--o9_3)',
+                            }}
+                          >
+                            <span className="muted">{v.calNote}</span>
+                            <button className="link end" onClick={v.calToday}>
+                              {'Today'}
+                            </button>
+                          </div>
+                        </div>
                       </>
                     ) : null}
-                    <span role="status" className="derr">
-                      {v.lErr}
-                    </span>
-                    <button className="btn end" onClick={v.cancelLog}>
-                      {'Cancel'}
-                    </button>
-                    <button className="btn btn-main" onClick={v.saveLog}>
-                      {v.saveLabel}
-                    </button>
                   </div>
-                </section>
-              </div>
-            </>
-          ) : null}
-        </div>
+                </div>
+                <div className="ksteps">
+                  {v.lMins.map((m, i) => (
+                    <button key={i} className={m.cls} onClick={m.pick}>
+                      {m.name}
+                    </button>
+                  ))}
+                </div>
+                {v.lHasK ? (
+                  <>
+                    <div>
+                      <span className="lab">{'Which ticket?'}</span>
+                      <div className="ksteps">
+                        {v.lTickets.map((m, i) => (
+                          <button key={i} className={m.cls} aria-pressed={m.on} onClick={m.pick}>
+                            {m.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                ) : null}
+                <label>
+                  <span className="lab">{'What did you learn?'}</span>
+                  <textarea className="in" placeholder="One thing worth remembering" value={v.lNote} onChange={v.onLNote}></textarea>
+                </label>
+                <div className="tfoot">
+                  {v.lEditing ? (
+                    <>
+                      <button className="link danger" onClick={v.deleteLog}>
+                        {'Delete session'}
+                      </button>
+                    </>
+                  ) : null}
+                  <span role="status" className="derr">
+                    {v.lErr}
+                  </span>
+                  <button className="btn end" onClick={v.cancelLog}>
+                    {'Cancel'}
+                  </button>
+                  <button className="btn btn-main" onClick={v.saveLog}>
+                    {v.saveLabel}
+                  </button>
+                </div>
+              </section>
+            </div>
+          </>
+        ) : null}
       </>
     )
   }

@@ -198,3 +198,72 @@ a.wrow:hover .wname {
 .pair.solo {
   grid-template-columns: minmax(0, 1fr) !important;
 }
+.c-Goalcard {
+  display: none;
+}
+/* Large and tall screens: two rows instead of one, so the lower half is used.
+   Left: workout over tasks. Right: the week over the meal and the goals */
+@media (min-width: 2200px) and (min-height: 1100px) {
+  .pg-Main.main:not(.wide) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.5fr);
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+  .pg-Main > .pair,
+  .pg-Main .stack {
+    display: contents !important;
+  }
+  .pg-Main.main:not(.wide) .card {
+    margin-bottom: var(--gap) !important;
+    min-width: 0;
+  }
+  .pg-Main.main:not(.wide) .card.c-Gym {
+    grid-area: 3 / 1 / 5 / 2;
+  }
+  .pg-Main.main:not(.wide) .tcard {
+    grid-area: 5 / 1 / 6 / 2;
+  }
+  .pg-Main.main:not(.wide) > .c-Week {
+    grid-area: 3 / 2 / 4 / 4;
+  }
+  .pg-Main.main:not(.wide) .card.c-Food {
+    grid-area: 4 / 2 / 6 / 3;
+  }
+  .pg-Main.main:not(.wide) > .c-Goalcard {
+    grid-area: 4 / 3 / 6 / 4;
+    display: flex;
+    flex-direction: column;
+    padding-top: 12px;
+  }
+  .pg-Main .c-Week .grow,
+  .pg-Main > .c-Week.nodays {
+    display: none;
+  }
+  .c-Goalcard .ovgoals {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .c-Goalcard .golink {
+    margin: auto 0 0 auto;
+  }
+  /* sections hidden in Profile: the others take their place */
+  .pg-Main.main:not(.wide):not(:has(.tcard)) .card.c-Gym {
+    grid-row-end: 6;
+  }
+  .pg-Main.main:not(.wide):not(:has(.c-Week:not(.nodays))) .card.c-Food,
+  .pg-Main.main:not(.wide):not(:has(.c-Week:not(.nodays))) > .c-Goalcard {
+    grid-row-start: 3;
+  }
+  .pg-Main.main:not(.wide):not(:has(.c-Goalcard)) .card.c-Food {
+    grid-column-end: 4;
+  }
+  .pg-Main.main:not(.wide):not(:has(.card.c-Food)) > .c-Goalcard {
+    grid-column-start: 2;
+  }
+  .pg-Main.main:not(.wide):not(:has(.card.c-Food)):not(:has(.c-Goalcard)) > .c-Week {
+    grid-row-end: 6;
+  }
+  .pg-Main.main:not(.wide):not(:has(.card.c-Food)):not(:has(.c-Goalcard)):not(:has(.c-Week:not(.nodays))) .card.c-Gym,
+  .pg-Main.main:not(.wide):not(:has(.card.c-Food)):not(:has(.c-Goalcard)):not(:has(.c-Week:not(.nodays))) .tcard {
+    grid-column-end: 4;
+  }
+}

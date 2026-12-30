@@ -836,7 +836,7 @@ export default class Overview extends Shared {
           </div>
           {v.showWeekCard ? (
             <>
-              <section className="glass card" style={{ marginBottom: 'var(--gap)' }}>
+              <section className={'glass card c-Week' + (v.showWeek ? '' : ' nodays')} style={{ marginBottom: 'var(--gap)' }}>
                 {v.showWeek ? (
                   <>
                     <div>
@@ -907,6 +907,35 @@ export default class Overview extends Shared {
                 ) : null}
               </section>
             </>
+          ) : null}
+          {/* on large screens Goals has a card of its own instead of a row in This week */}
+          {v.showGoals ? (
+            <section className="glass card c-Goalcard">
+              <div className="head">
+                <h2 className="h2">{'Goals'}</h2>
+                <span className="muted">{v.goalsNote}</span>
+              </div>
+              <div className="ovgoals">
+                {v.goalRows.map((g, i) => (
+                  <div key={i}>
+                    <div className="og">
+                      <span>{g.name}</span>
+                      <b>{g.pct}</b>
+                    </div>
+                    <div className="track">
+                      <div style={{ width: g.pct }}></div>
+                    </div>
+                    <div className="muted" style={{ marginTop: '7px' }}>
+                      {g.sub}
+                    </div>
+                  </div>
+                ))}
+                {v.noGoals ? <span className="muted">{'Set your first goal and its progress shows here.'}</span> : null}
+              </div>
+              <Go href="/goals" className="link golink">
+                {'Open Goals'}
+              </Go>
+            </section>
           ) : null}
         </div>
       </>

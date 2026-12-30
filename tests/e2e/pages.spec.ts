@@ -47,3 +47,71 @@ test('a favourite line keeps its page and thought', async ({ page }) => {
   const kept = await inside(page, ({ store }) => store.get('main').books.flatMap((b) => b.quotes).find((q) => q.text === 'A line worth keeping'))
   expect(kept).toMatchObject({ page: '42', thought: 'Try this tomorrow' })
 })
+
+test('a topic can have its own hours each week', async ({ page }) => {
+  const first = saved(page)
+  await join(page)
+  await first
+  await page.goto('/learning/topics')
+  await page.getByRole('button', { name: 'Add a topic' }).click()
+  await page.getByPlaceholder('e.g. Photography').fill('Piano')
+  await page.getByRole('button', { name: 'Custom' }).click()
+  await page.getByRole('button', { name: 'Add topic' }).click()
+  await expect(page.getByText(/Enter the hours each week/)).toBeVisible()
+  await page.getByLabel('Hours each week').fill('4.5')
+  await page.screenshot({ path: 'test-results/custom-hours.png' })
+  const done = saved(page)
+  await page.getByRole('button', { name: 'Add topic' }).click()
+  await done
+  await page.reload()
+  await expect(page.getByText(/of 4 h 30 min this week/)).toBeVisible()
+  await page.getByRole('button', { name: 'Edit topic' }).click()
+  await expect(page.getByLabel('Hours each week')).toHaveValue('4.5')
+  await page.getByRole('button', { name: '2 h', exact: true }).click()
+  await expect(page.getByLabel('Hours each week')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText(/of 2 h this week/)).toBeVisible()
+})
+
+for (const [w, h] of [[1920, 1080], [1280, 720], [390, 844], [390, 420]]) test(`popups open in the middle of a ${w} by ${h} screen`, async ({ page }) => {
+  const first = saved(page)
+  await join(page)
+  await first
+  await fill(page, sample.stores)
+  await page.setViewportSize({ width: w, height: h })
+  const popups: [string, RegExp][] = [['/learning/topics', /Log a session/], ['/learning/topics', /ticket/i], ['/learning', /ticket/i]]
+  for (const [path, button] of popups) {
+    await page.goto(path)
+    await page.getByRole('button', { name: button }).first().click()
+    await expect(page.locator('.dlg')).toBeVisible()
+    const box = (await page.locator('.dlg').boundingBox())!
+    expect(Math.abs(box.x + box.width / 2 - w / 2)).toBeLessThan(12)
+    if (box.height < h - 48) expect(Math.abs(box.y + box.height / 2 - h / 2)).toBeLessThan(3)
+    else expect(box.y).toBeGreaterThanOrEqual(0) // the top can always be reached
+    // nothing, such as the menu bar, may lie on top of the popup
+    expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.shade'), [w / 2, Math.max(box.y + 6, 30)] as const)).toBe(true)
+    await page.screenshot({ path: `test-results/shots/${w}x${h}${path.replaceAll('/', '_')}_${String(button).slice(1, 4)}.png` })
+  }
+})
+
+test('Overview fills a 2K screen, whichever sections are shown', async ({ page }) => {
+  const first = saved(page)
+  await join(page)
+  await first
+  await fill(page, sample.stores)
+  await page.setViewportSize({ width: 2560, height: 1307 })
+  const all = ['meal', 'tasks', 'week', 'goals']
+  for (let n = 0; n < 16; n++) {
+    const hide = all.filter((_, i) => n & (1 << i))
+    await inside(page, ({ store }, h) => store.set('me', { ...store.get('me'), hide: h as never as string[] }), hide)
+    await page.waitForTimeout(80)
+    const cards = await page.evaluate(() => [...document.querySelectorAll('.main .card')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })))
+    const tag = 'hidden: ' + hide.join(', ')
+    expect(cards.length, tag).toBe(5 - hide.length)
+    for (const a of cards) for (const b of cards) if (a !== b) expect(a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1, tag + ' overlap').toBe(false)
+    // cards plus the gaps between them cover the whole area
+    const box = { l: Math.min(...cards.map((c) => c.l)), t: Math.min(...cards.map((c) => c.t)), r: Math.max(...cards.map((c) => c.r)), b: Math.max(...cards.map((c) => c.b)) }
+    const used = cards.reduce((x, c) => x + (c.r - c.l) * (c.b - c.t), 0) / ((box.r - box.l) * (box.b - box.t))
+    expect(used, tag + ' leaves a hole').toBeGreaterThan(0.93)
+  }
+})
