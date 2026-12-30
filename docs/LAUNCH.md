@@ -38,7 +38,7 @@ These could not be checked on this Mac:
 
 - [ ] **You:** paid plan. The free plan has 100 database hours a month and the app stops when they run out. See [PLAN.md](PLAN.md)
 - [ ] **You:** a spending limit, and extra usage allowed so the app does not stop
-- [ ] **You:** your own domain. Sign-in trusts it by itself
+- [ ] Connect `daysbook.space`, registered until 30 December 2027. Sign-in trusts it by itself
 - [ ] Own email server, such as Amazon SES. The shared one sends 100 emails a day at most
 - [ ] Decide whether people must confirm their email. It is off now, so a mistyped address can't reset its password. Turn it on after the email server works
 - [ ] **You:** privacy policy and terms. The app holds health data, so have a qualified person check them
